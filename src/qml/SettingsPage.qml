@@ -28,6 +28,32 @@ FormCard.FormCardPage {
     }
 
     FormCard.FormHeader {
+        title: KI18n.i18nc("@title:group", "Subtitles")
+    }
+
+    FormCard.FormCard {
+        FormCard.FormSpinBoxDelegate {
+            label: KI18n.i18nc("@label:spinbox", "Text size")
+            description: KI18n.i18nc("@info", "Text size and outline apply to translated and plain-text subtitles. Styled subtitles (ASS) keep the look they were made with.")
+            from: 20
+            to: 150
+            stepSize: 2
+            value: QtPotatoSettings.subtitleFontSize
+            onValueModified: QtPotatoSettings.subtitleFontSize = value
+        }
+
+        FormCard.FormDelegateSeparator {}
+
+        FormCard.FormSpinBoxDelegate {
+            label: KI18n.i18nc("@label:spinbox", "Outline size")
+            from: 0
+            to: 10
+            value: QtPotatoSettings.subtitleOutlineSize
+            onValueModified: QtPotatoSettings.subtitleOutlineSize = value
+        }
+    }
+
+    FormCard.FormHeader {
         title: KI18n.i18nc("@title:group", "Subtitle Translation")
     }
 
