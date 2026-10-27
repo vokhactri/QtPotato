@@ -11,6 +11,7 @@ ecm_add_qml_module(qtpotato
 ecm_target_qml_sources(qtpotato SOURCES
     qml/Main.qml
     qml/PlayerPage.qml
+    qml/SubtitlePopup.qml
 )
 
 target_include_directories(qtpotato PRIVATE mpv)
