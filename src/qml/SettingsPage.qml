@@ -9,6 +9,7 @@ FormCard.FormCardPage {
     id: page
 
     required property TranslationService translator
+    required property MpvItem mpvItem
 
     title: KI18n.i18nc("@title", "Settings")
 
@@ -25,6 +26,32 @@ FormCard.FormCardPage {
         visible: text.length > 0
         showCloseButton: true
         onVisibleChanged: if (!visible) page.translator.clearError()
+    }
+
+    FormCard.FormHeader {
+        title: KI18n.i18nc("@title:group", "Player")
+    }
+
+    FormCard.FormCard {
+        FormCard.FormSwitchDelegate {
+            text: KI18n.i18nc("@option:check", "Use mpv.conf")
+            description: KI18n.i18nc("@info", "Reads mpv.conf from %1, like the mpv player does. Changes apply the next time QtPotato starts. Subtitle text size and outline set below take precedence.", page.mpvItem.userConfigDir)
+            checked: QtPotatoSettings.loadMpvConfig
+            onToggled: QtPotatoSettings.loadMpvConfig = checked
+        }
+
+        FormCard.FormDelegateSeparator {}
+
+        FormCard.FormTextDelegate {
+            text: page.mpvItem.loadedUserConfigFiles.length > 0
+                ? KI18n.i18nc("@info", "Loaded: %1", page.mpvItem.loadedUserConfigFiles.join(", "))
+                : (QtPotatoSettings.loadMpvConfig
+                    ? KI18n.i18nc("@info", "No mpv.conf found")
+                    : KI18n.i18nc("@info", "mpv.conf is not used"))
+            description: page.mpvItem.skippedUserOptions.length > 0
+                ? KI18n.i18nc("@info", "Ignored because they would break the built-in player: %1", page.mpvItem.skippedUserOptions.join(", "))
+                : ""
+        }
     }
 
     FormCard.FormHeader {

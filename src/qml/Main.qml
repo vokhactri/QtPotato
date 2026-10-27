@@ -33,6 +33,7 @@ Kirigami.ApplicationWindow {
         id: settingsPage
         SettingsPage {
             translator: player.translator
+            mpvItem: player.mpvItem
         }
     }
 

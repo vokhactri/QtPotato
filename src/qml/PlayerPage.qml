@@ -14,6 +14,7 @@ Kirigami.Page {
     property bool fullScreen: false
     readonly property alias mediaTitle: mpv.mediaTitle
     readonly property alias translator: translator
+    readonly property MpvItem mpvItem: mpv
 
     signal aboutRequested()
     signal settingsRequested()
@@ -175,6 +176,9 @@ Kirigami.Page {
 
         MpvItem {
             id: mpv
+            loadUserConfig: QtPotatoSettings.loadMpvConfig
+            // QtPotato's own subtitle settings win over mpv.conf.
+            onUserConfigApplied: page.applySubtitleStyle()
             anchors {
                 left: parent.left
                 right: parent.right
