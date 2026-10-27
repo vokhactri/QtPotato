@@ -17,7 +17,7 @@
 class QNetworkAccessManager;
 
 // Translates a whole subtitle track with an LLM, batch by batch, and caches the result
-// as an .srt file that mpv can load as the secondary subtitle.
+// as an .srt file that mpv can load as a subtitle track.
 class TranslationService : public QObject
 {
     Q_OBJECT

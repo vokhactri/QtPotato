@@ -141,7 +141,7 @@ Kirigami.Page {
     TranslationService {
         id: translator
         onTranslated: (subtitleUrl, fromCache) => {
-            mpv.showSecondarySubtitleFile(subtitleUrl,
+            mpv.showTranslatedSubtitleFile(subtitleUrl,
                 KI18n.i18nc("@item:inlistbox subtitle track, %1 is a language", "%1 (translated)", QtPotatoSettings.targetLanguage))
             mpv.showText(fromCache
                 ? KI18n.i18nc("@info:osd", "Loaded the saved translation")
