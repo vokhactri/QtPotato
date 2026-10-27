@@ -9,6 +9,11 @@ QQC2.Popup {
     id: popup
 
     required property MpvItem mpv
+    required property TranslationService translator
+
+    signal settingsRequested()
+
+    readonly property var currentTrack: mpv.subtitleTracks.find(track => track.id === mpv.subtitleId) ?? null
 
     // [{ id, text }] with "Off" first, shared by both track pickers.
     readonly property var trackModel: [{ id: 0, text: KI18n.i18nc("@item:inlistbox no subtitle", "Off") }]
@@ -97,6 +102,70 @@ QQC2.Popup {
             icon.name: "add-subtitle"
             text: KI18n.i18nc("@action:button", "Load Subtitle File…")
             onClicked: subtitleDialog.open()
+        }
+
+        Kirigami.Separator {
+            Kirigami.FormData.isSection: true
+            Kirigami.FormData.label: KI18n.i18nc("@title:group", "Translation")
+        }
+
+        QQC2.Button {
+            visible: !popup.translator.busy
+            enabled: popup.currentTrack !== null
+            icon.name: "translate"
+            text: KI18n.i18nc("@action:button", "Translate Subtitle into %1", QtPotatoSettings.targetLanguage)
+            onClicked: popup.translator.translate(popup.mpv.currentUrl, popup.currentTrack, popup.mpv.mediaTitle)
+
+            QQC2.ToolTip.text: KI18n.i18nc("@info:tooltip", "Translates the subtitle chosen above and shows the result as the secondary subtitle")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+        }
+
+        RowLayout {
+            visible: popup.translator.busy
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+            spacing: Kirigami.Units.smallSpacing
+
+            QQC2.ProgressBar {
+                Layout.fillWidth: true
+                from: 0
+                to: 1
+                value: popup.translator.progress
+                indeterminate: popup.translator.progress === 0
+            }
+
+            QQC2.ToolButton {
+                icon.name: "dialog-cancel"
+                text: KI18n.i18nc("@action:button", "Cancel translation")
+                display: QQC2.AbstractButton.IconOnly
+                onClicked: popup.translator.cancel()
+
+                QQC2.ToolTip.text: text
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            }
+        }
+
+        QQC2.Label {
+            visible: popup.translator.busy
+            text: popup.translator.statusText
+        }
+
+        Kirigami.InlineMessage {
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 22
+            type: Kirigami.MessageType.Error
+            text: popup.translator.errorText
+            visible: text.length > 0
+            showCloseButton: true
+            onVisibleChanged: if (!visible) popup.translator.clearError()
+            actions: Kirigami.Action {
+                icon.name: "configure"
+                text: KI18n.i18nc("@action:button", "Settings")
+                onTriggered: {
+                    popup.close()
+                    popup.settingsRequested()
+                }
+            }
         }
     }
 

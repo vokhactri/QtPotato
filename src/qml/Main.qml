@@ -19,11 +19,21 @@ Kirigami.ApplicationWindow {
         id: player
         initialUrl: root.initialUrl
         onAboutRequested: root.pageStack.layers.push(aboutPage)
+        onSettingsRequested: root.pageStack.layers.push(settingsPage)
         onFullScreenToggled: root.visibility = root.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
     }
 
     pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.ToolBar
     pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
+
+    onClosing: QtPotatoSettings.save()
+
+    Component {
+        id: settingsPage
+        SettingsPage {
+            translator: player.translator
+        }
+    }
 
     Component {
         id: aboutPage
