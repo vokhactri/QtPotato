@@ -1,0 +1,143 @@
+// SPDX-FileCopyrightText: 2020 George Florea Bănuș <georgefb899@gmail.com>
+// SPDX-FileCopyrightText: 2026 Tri Vo Khac
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import org.kde.ki18n
+import org.kde.kirigami as Kirigami
+
+SettingsBasePage {
+    id: root
+
+    required property MpvItem mpv
+
+    GridLayout {
+        columns: 2
+
+        SettingsHeader {
+            text: KI18n.i18nc("@title", "Interface")
+            topMargin: 0
+            Layout.columnSpan: 2
+            Layout.fillWidth: true
+        }
+
+        Label {
+            text: KI18n.i18nc("@label:listbox", "Footer style")
+            Layout.alignment: Qt.AlignRight
+        }
+
+        RowLayout {
+            ComboBox {
+                textRole: "text"
+                valueRole: "value"
+                model: [
+                    { text: KI18n.i18nc("@item:inlistbox footer style", "Default"), value: "default" },
+                    { text: KI18n.i18nc("@item:inlistbox footer style", "Floating"), value: "floating" }
+                ]
+                Component.onCompleted: currentIndex = indexOfValue(QtPotatoSettings.footerStyle)
+                onActivated: {
+                    QtPotatoSettings.footerStyle = currentValue
+                    QtPotatoSettings.save()
+                }
+            }
+
+            ToolTipButton {
+                toolTipText: KI18n.i18nc("@info:tooltip", "Default: the controls sit below the video.<br>Floating: the controls float over the video and hide when the mouse rests.")
+            }
+        }
+
+        Item { Layout.preferredWidth: 1 }
+
+        CheckBox {
+            text: KI18n.i18nc("@option:check", "Show menu bar")
+            checked: QtPotatoSettings.showMenuBar
+            onClicked: {
+                QtPotatoSettings.showMenuBar = checked
+                QtPotatoSettings.save()
+            }
+        }
+
+        Item { Layout.preferredWidth: 1 }
+
+        CheckBox {
+            text: KI18n.i18nc("@option:check", "Show toolbar")
+            checked: QtPotatoSettings.showHeader
+            onClicked: {
+                QtPotatoSettings.showHeader = checked
+                QtPotatoSettings.save()
+            }
+        }
+
+        Label {
+            text: KI18n.i18nc("@label:spinbox", "Maximum recent files")
+            Layout.alignment: Qt.AlignRight
+        }
+
+        RowLayout {
+            SpinBox {
+                from: 0
+                to: 50
+                value: QtPotatoSettings.maxRecentFiles
+                onValueModified: {
+                    QtPotatoSettings.maxRecentFiles = value
+                    QtPotatoSettings.save()
+                }
+            }
+
+            ToolTipButton {
+                toolTipText: KI18n.i18nc("@info:tooltip", "The number of recent files to list. Enter 0 (zero) to hide the list.")
+            }
+        }
+
+        SettingsHeader {
+            text: KI18n.i18nc("@title", "mpv")
+            Layout.columnSpan: 2
+            Layout.fillWidth: true
+        }
+
+        Item { Layout.preferredWidth: 1 }
+
+        RowLayout {
+            CheckBox {
+                text: KI18n.i18nc("@option:check", "Use mpv.conf")
+                checked: QtPotatoSettings.loadMpvConfig
+                onClicked: {
+                    QtPotatoSettings.loadMpvConfig = checked
+                    QtPotatoSettings.save()
+                }
+            }
+
+            ToolTipButton {
+                toolTipText: KI18n.i18nc("@info:tooltip", "Reads mpv.conf from %1, like the mpv player does. Changes apply the next time QtPotato starts. The subtitle size and outline from the Subtitles page take precedence.", root.mpv.userConfigDir)
+            }
+        }
+
+        Item { Layout.preferredWidth: 1 }
+
+        Label {
+            text: root.mpv.loadedUserConfigFiles.length > 0
+                ? KI18n.i18nc("@info", "Loaded: %1", root.mpv.loadedUserConfigFiles.join(", "))
+                : (QtPotatoSettings.loadMpvConfig
+                    ? KI18n.i18nc("@info", "No mpv.conf found")
+                    : KI18n.i18nc("@info", "mpv.conf is not used"))
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            Layout.fillWidth: true
+        }
+
+        Item {
+            Layout.preferredWidth: 1
+            visible: root.mpv.skippedUserOptions.length > 0
+        }
+
+        Label {
+            visible: root.mpv.skippedUserOptions.length > 0
+            text: KI18n.i18nc("@info", "Ignored because they would break the built-in player: %1", root.mpv.skippedUserOptions.join(", "))
+            wrapMode: Text.WordWrap
+            opacity: 0.7
+            Layout.fillWidth: true
+        }
+    }
+}

@@ -57,10 +57,42 @@ ecm_add_qml_module(qtpotato
 )
 
 ecm_target_qml_sources(qtpotato SOURCES
+    qml/Actions.qml
+    qml/AudioMenu.qml
+    qml/AudioTracksMenu.qml
+    qml/FileMenu.qml
+    qml/Footer.qml
+    qml/GeneralSettings.qml
+    qml/HamburgerMenu.qml
+    qml/Header.qml
+    qml/HelpMenu.qml
+    qml/InputPopup.qml
+    qml/LabelWithTooltip.qml
     qml/Main.qml
-    qml/PlayerPage.qml
-    qml/SubtitlePopup.qml
-    qml/SettingsPage.qml
+    qml/MainMenuBar.qml
+    qml/MpvContextMenu.qml
+    qml/MpvVideo.qml
+    qml/Osd.qml
+    qml/PlaybackMenu.qml
+    qml/PlaybackSettings.qml
+    qml/Playlist.qml
+    qml/PlaylistItem.qml
+    qml/PlaylistSettings.qml
+    qml/RecentFilesMenu.qml
+    qml/ResizeHandler.qml
+    qml/SeekBar.qml
+    qml/SettingsBasePage.qml
+    qml/SettingsHeader.qml
+    qml/SettingsMenu.qml
+    qml/SettingsWindow.qml
+    qml/SubtitleTracksMenu.qml
+    qml/SubtitlesMenu.qml
+    qml/SubtitlesSettings.qml
+    qml/ToolTipButton.qml
+    qml/TranslationSettings.qml
+    qml/VideoMenu.qml
+    qml/ViewMenu.qml
+    qml/VolumeSlider.qml
 )
 
 target_include_directories(qtpotato PRIVATE models mpris mpv playlist translate)

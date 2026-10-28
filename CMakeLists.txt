@@ -29,10 +29,6 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET libavformat libavcodec libavut
 
 qcoro_enable_coroutines()
 
-find_package(KF6KirigamiAddons 1.0)
-set_package_properties(KF6KirigamiAddons PROPERTIES
-    TYPE RUNTIME
-    PURPOSE "FormCard settings and About pages")
 
 add_subdirectory(src)
 

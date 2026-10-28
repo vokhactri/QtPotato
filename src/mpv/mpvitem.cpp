@@ -327,11 +327,6 @@ void MpvItem::showOnlySubtitle(int id)
     setSecondarySubtitleId(0);
 }
 
-void MpvItem::showText(const QString &text)
-{
-    commandAsync(QStringList{QStringLiteral("show-text"), text});
-}
-
 bool MpvItem::loadUserConfig() const
 {
     return m_loadUserConfig;

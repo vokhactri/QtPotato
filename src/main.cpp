@@ -42,6 +42,9 @@ int main(int argc, char *argv[])
                          i18n("© 2026 Tri Vo Khac"));
     aboutData.addAuthor(i18n("Tri Vo Khac"), i18nc("@info:credit", "Author"), QString(), u"https://github.com/vokhactri"_s);
     aboutData.setDesktopFileName(u"dev.trivk.qtpotato"_s);
+    aboutData.setProgramLogo(u"multimedia-video-player"_s);
+    aboutData.setHomepage(u"https://github.com/vokhactri/QtPotato"_s);
+    aboutData.setBugAddress("https://github.com/vokhactri/QtPotato/issues");
     aboutData.setOrganizationDomain("trivk.dev");
     KAboutData::setApplicationData(aboutData);
     QApplication::setWindowIcon(QIcon::fromTheme(u"multimedia-video-player"_s));
