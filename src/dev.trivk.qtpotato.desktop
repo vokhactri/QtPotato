@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=QtPotato
+GenericName=Video Player
+Comment=Video player with subtitle translation
+Exec=qtpotato %U
+Icon=dev.trivk.qtpotato
+Terminal=false
+Categories=Qt;KDE;AudioVideo;Video;Player;
+MimeType=video/mp4;video/x-matroska;video/webm;video/x-msvideo;video/quicktime;video/mpeg;video/ogg;video/x-flv;video/x-ms-wmv;
+Keywords=video;movie;player;subtitle;translate;mpv;
