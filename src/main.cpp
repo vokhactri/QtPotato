@@ -27,8 +27,11 @@ int main(int argc, char *argv[])
     // libmpv parses numbers with the C locale; Qt sets the locale from the environment.
     std::setlocale(LC_NUMERIC, "C");
 
-    // Use the Plasma style unless the user picked another one explicitly.
-    if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {
+    // On Plasma the platform theme has already picked the QtQuick style that matches the
+    // widget style (org.kde.union, org.kde.breeze, ...). Forcing org.kde.desktop over it
+    // renders controls as scaled QStyle pixmaps: blurry at fractional scales and without
+    // proper padding or hover/focus states. Only fall back to it when nothing was chosen.
+    if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE") && QQuickStyle::name().isEmpty()) {
         QQuickStyle::setStyle(u"org.kde.desktop"_s);
     }
 
@@ -42,12 +45,13 @@ int main(int argc, char *argv[])
                          i18n("© 2026 Tri Vo Khac"));
     aboutData.addAuthor(i18n("Tri Vo Khac"), i18nc("@info:credit", "Author"), QString(), u"https://github.com/vokhactri"_s);
     aboutData.setDesktopFileName(u"dev.trivk.qtpotato"_s);
-    aboutData.setProgramLogo(u"multimedia-video-player"_s);
+    const QIcon appIcon = QIcon::fromTheme(u"dev.trivk.qtpotato"_s, QIcon(u":/dev.trivk.qtpotato.svg"_s));
+    aboutData.setProgramLogo(appIcon);
     aboutData.setHomepage(u"https://github.com/vokhactri/QtPotato"_s);
     aboutData.setBugAddress("https://github.com/vokhactri/QtPotato/issues");
     aboutData.setOrganizationDomain("trivk.dev");
     KAboutData::setApplicationData(aboutData);
-    QApplication::setWindowIcon(QIcon::fromTheme(u"multimedia-video-player"_s));
+    QApplication::setWindowIcon(appIcon);
 
     KCrash::initialize();
 

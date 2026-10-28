@@ -67,7 +67,6 @@ MpvItem {
         icon.name: "video-symbolic"
         text: KI18n.i18nc("@info:placeholder", "No video open")
         explanation: KI18n.i18nc("@info:placeholder", "Open a file or drop one here")
-        helpfulAction: root.actions.openFile
     }
 
     Timer {
