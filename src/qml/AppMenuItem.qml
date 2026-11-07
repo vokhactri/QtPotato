@@ -9,6 +9,8 @@ import org.kde.kirigami as Kirigami
 MenuItem {
     id: root
 
+    property int textElide: Text.ElideRight
+
     // org.kde.desktop sets these on its MenuItem, but other Plasma styles such
     // as org.kde.union do not, which would leave the label below empty.
     Kirigami.MnemonicData.enabled: enabled && visible
@@ -33,7 +35,7 @@ MenuItem {
             layoutDirection: root.mirrored ? Qt.RightToLeft : Qt.LeftToRight
 
             Item {
-                Layout.preferredWidth: (root.ListView.view && root.ListView.view.hasCheckables) || root.checkable
+                Layout.preferredWidth: (root.menu && root.menu.hasCheckables) || root.checkable
                     ? root.indicator.width : Kirigami.Units.smallSpacing
             }
 
@@ -62,12 +64,14 @@ MenuItem {
                 textFormat: Text.StyledText
                 font: root.font
                 color: root.pressed ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
-                elide: Text.ElideRight
+                elide: root.textElide
                 horizontalAlignment: root.mirrored ? Text.AlignRight : Text.AlignLeft
             }
 
             Label {
                 id: shortcut
+                Layout.leftMargin: root.mirrored ? 0 : Kirigami.Units.largeSpacing - row.spacing
+                Layout.rightMargin: root.mirrored ? Kirigami.Units.largeSpacing - row.spacing : 0
                 Layout.alignment: Qt.AlignBaseline
                 visible: !root.subMenu && root.action && root.action.shortcut !== undefined
                 text: visible ? itemShortcut.nativeText : ""

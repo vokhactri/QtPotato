@@ -11,6 +11,7 @@ import org.kde.ki18n
 // Checkable list of audio tracks.
 AppMenu {
     id: root
+    icon.name: "audio-x-generic"
 
     required property MpvItem mpv
 
@@ -23,14 +24,21 @@ AppMenu {
 
     enabled: mpv.audioTracks.length > 0
 
+    ButtonGroup { id: tracksGroup; exclusive: true }
+
     Instantiator {
         model: root.mpv.audioTracks
         delegate: AppMenuItem {
+            id: trackItem
             required property var modelData
             text: root.trackLabel(modelData)
             checkable: true
+            ButtonGroup.group: tracksGroup
             checked: modelData.id === root.mpv.audioId
-            onTriggered: root.mpv.audioId = modelData.id
+            onTriggered: {
+                root.mpv.audioId = modelData.id
+                checked = Qt.binding(() => trackItem.modelData.id === root.mpv.audioId)
+            }
         }
         onObjectAdded: (index, object) => root.insertItem(index, object)
         onObjectRemoved: (index, object) => root.removeItem(object)

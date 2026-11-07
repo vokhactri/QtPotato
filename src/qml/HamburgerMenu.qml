@@ -13,7 +13,7 @@ ToolButton {
 
     required property Actions actions
     required property MpvItem mpv
-    // In the footer the menu opens upwards and also offers what the header would.
+    // In the footer the same menu opens upwards.
     property bool inFooter: false
     readonly property alias isOpen: menu.visible
 
@@ -36,16 +36,8 @@ ToolButton {
         modal: true
         dim: false
 
-        AppMenuItem {
-            action: root.actions.openFile
-            visible: root.inFooter
-            height: visible ? implicitHeight : 0
-        }
-        AppMenuItem {
-            action: root.actions.openUrl
-            visible: root.inFooter
-            height: visible ? implicitHeight : 0
-        }
+        AppMenuItem { action: root.actions.openFile }
+        AppMenuItem { action: root.actions.openUrl }
         RecentFilesMenu { actions: root.actions }
         SubtitleTracksMenu {
             mpv: root.mpv
@@ -67,17 +59,14 @@ ToolButton {
         AppMenuItem { action: root.actions.togglePlaylist }
         AppMenuItem { action: root.actions.screenshot }
         MenuSeparator {}
-        AppMenuItem {
-            action: root.actions.configure
-            visible: root.inFooter
-            height: visible ? implicitHeight : 0
-        }
+        AppMenuItem { action: root.actions.configure }
         AppMenuItem { action: root.actions.toggleMenuBar }
         AppMenuItem { action: root.actions.about }
         MenuSeparator {}
         AppMenu {
             title: KI18n.i18nc("@title:menu", "&More")
-            FileMenu { actions: root.actions }
+            icon.name: "overflow-menu"
+            FileMenu { actions: root.actions; includeQuit: false }
             ViewMenu { actions: root.actions }
             PlaybackMenu { actions: root.actions }
             VideoMenu { actions: root.actions }

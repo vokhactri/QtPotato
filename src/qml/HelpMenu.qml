@@ -8,6 +8,7 @@ import org.kde.ki18n
 
 AppMenu {
     id: root
+    icon.name: "help-contents"
 
     required property Actions actions
 

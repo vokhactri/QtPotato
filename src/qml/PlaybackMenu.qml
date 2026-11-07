@@ -8,6 +8,7 @@ import org.kde.ki18n
 
 AppMenu {
     id: root
+    icon.name: "media-playback-start"
 
     required property Actions actions
 
@@ -25,6 +26,7 @@ AppMenu {
     MenuSeparator {}
     AppMenu {
         title: KI18n.i18nc("@title:menu", "Seek")
+        icon.name: "go-jump"
         AppMenuItem { action: root.actions.seekForwardSmall }
         AppMenuItem { action: root.actions.seekBackwardSmall }
         MenuSeparator {}
