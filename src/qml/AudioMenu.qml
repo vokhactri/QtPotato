@@ -8,6 +8,7 @@ import org.kde.ki18n
 
 AppMenu {
     id: root
+    icon.name: "audio-volume-high"
 
     required property Actions actions
     required property MpvItem mpv

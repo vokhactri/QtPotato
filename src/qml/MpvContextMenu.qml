@@ -18,6 +18,7 @@ AppMenu {
     AppMenuItem { action: root.actions.playPreviousFile }
     AppMenu {
         title: KI18n.i18nc("@title:menu", "Playback Speed")
+        icon.name: "speedometer"
         AppMenuItem { action: root.actions.speedUp }
         AppMenuItem { action: root.actions.speedDown }
         AppMenuItem { action: root.actions.speedReset }

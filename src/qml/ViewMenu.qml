@@ -8,6 +8,7 @@ import org.kde.ki18n
 
 AppMenu {
     id: root
+    icon.name: "view-list-details"
 
     required property Actions actions
 

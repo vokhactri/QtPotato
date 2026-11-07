@@ -8,14 +8,27 @@ import org.kde.ki18n
 
 AppMenu {
     id: root
+    icon.name: "folder"
 
     required property Actions actions
+    // The hamburger must not instantiate application management commands.
+    property bool includeQuit: true
 
     title: KI18n.i18nc("@title:menu", "&File")
 
     AppMenuItem { action: root.actions.openFile }
     AppMenuItem { action: root.actions.openUrl }
     RecentFilesMenu { actions: root.actions }
-    MenuSeparator {}
-    AppMenuItem { action: root.actions.quit }
+    Instantiator {
+        model: root.includeQuit ? 1 : 0
+        delegate: MenuSeparator {}
+        onObjectAdded: (index, object) => root.insertItem(3, object)
+        onObjectRemoved: (index, object) => root.removeItem(object)
+    }
+    Instantiator {
+        model: root.includeQuit ? 1 : 0
+        delegate: AppMenuItem { action: root.actions.quit }
+        onObjectAdded: (index, object) => root.insertItem(4, object)
+        onObjectRemoved: (index, object) => root.removeItem(object)
+    }
 }
