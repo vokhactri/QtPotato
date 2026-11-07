@@ -5,20 +5,18 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import org.kde.ki18n
 
 SettingsBasePage {
     id: root
 
-    GridLayout {
-        columns: 2
-
-        Label {
-            text: KI18n.i18nc("@label:listbox", "Position")
-            Layout.alignment: Qt.AlignRight
-        }
+    Kirigami.FormLayout {
 
         ComboBox {
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Kirigami.FormData.label: KI18n.i18nc("@label:listbox", "Position")
             textRole: "text"
             valueRole: "value"
             model: [
@@ -32,12 +30,10 @@ SettingsBasePage {
             }
         }
 
-        Label {
-            text: KI18n.i18nc("@label:listbox", "When a file ends")
-            Layout.alignment: Qt.AlignRight
-        }
-
         ComboBox {
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Kirigami.FormData.label: KI18n.i18nc("@label:listbox", "When a file ends")
             textRole: "text"
             valueRole: "value"
             model: [
@@ -53,11 +49,10 @@ SettingsBasePage {
             }
         }
 
-        Item { Layout.preferredWidth: 1 }
-
         RowLayout {
-            CheckBox {
-                text: KI18n.i18nc("@option:check", "Add the other files of the folder")
+            spacing: Kirigami.Units.smallSpacing
+            Switch {
+                text: KI18n.i18nc("@option:check", "Add other files from the folder")
                 checked: QtPotatoSettings.playlistLoadSiblings
                 onClicked: {
                     QtPotatoSettings.playlistLoadSiblings = checked
@@ -70,9 +65,7 @@ SettingsBasePage {
             }
         }
 
-        Item { Layout.preferredWidth: 1 }
-
-        CheckBox {
+        Switch {
             text: KI18n.i18nc("@option:check", "Overlay video")
             checked: QtPotatoSettings.playlistOverlayVideo
             onClicked: {
@@ -81,10 +74,9 @@ SettingsBasePage {
             }
         }
 
-        Item { Layout.preferredWidth: 1 }
-
         RowLayout {
-            CheckBox {
+            spacing: Kirigami.Units.smallSpacing
+            Switch {
                 text: KI18n.i18nc("@option:check", "Open with the mouse")
                 checked: QtPotatoSettings.playlistToggleWithMouse
                 onClicked: {
@@ -98,9 +90,7 @@ SettingsBasePage {
             }
         }
 
-        Item { Layout.preferredWidth: 1 }
-
-        CheckBox {
+        Switch {
             text: KI18n.i18nc("@option:check", "Show row numbers")
             checked: QtPotatoSettings.playlistShowRowNumber
             onClicked: {

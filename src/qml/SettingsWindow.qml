@@ -109,10 +109,10 @@ Loader {
 
         property Item currentPage: null
 
-        width: 800
-        height: 600
-        minimumWidth: 750
-        minimumHeight: 400
+        width: Kirigami.Units.gridUnit * 45
+        height: Kirigami.Units.gridUnit * 34
+        minimumWidth: Kirigami.Units.gridUnit * 41
+        minimumHeight: Kirigami.Units.gridUnit * 22
         title: KI18n.i18nc("@title:window", "Settings")
         visible: true
 
@@ -132,6 +132,7 @@ Loader {
                     text: modelData.text
                     icon.name: modelData.iconName
                     highlighted: index === ListView.view.currentIndex
+                    font.bold: highlighted
                     onClicked: settingsWindow.showPage(modelData.name)
                 }
             }
