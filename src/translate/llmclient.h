@@ -21,6 +21,7 @@ public:
         QString targetLanguage;
         QString translationPreset;
         QString customInstructions;
+        QString glossaryText;
     };
 
     struct BatchResult {
@@ -41,6 +42,7 @@ public:
     // Translates \a lines. \a context holds the source lines right before them, so the
     // model can follow the conversation; they are not translated.
     QCoro::Task<BatchResult> translate(QStringList lines, QStringList context, QString mediaTitle);
+    QCoro::Task<BatchResult> extractGlossary(QStringList lines, QString mediaTitle);
     QCoro::Task<ModelsResult> listModels();
 
     // Aborts every request in flight.

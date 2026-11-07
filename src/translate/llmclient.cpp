@@ -30,7 +30,7 @@ struct ReplyDeleter {
 };
 using ReplyPtr = std::unique_ptr<QNetworkReply, ReplyDeleter>;
 
-QString systemPrompt(const QString &language, const QString &presetId, const QString &customInstructions)
+QString systemPrompt(const QString &language, const QString &presetId, const QString &glossaryText, const QString &customInstructions)
 {
     const auto &preset = TranslationPresets::find(presetId);
     QString prompt = uR"(You are a professional subtitle translator. Translate subtitles into %1.
@@ -47,6 +47,10 @@ Style guidance:
 
 )"_s
         .arg(language, preset.guidance);
+    if (!glossaryText.trimmed().isEmpty()) {
+        prompt += u"Glossary — always use these renderings exactly:\n"_s;
+        prompt += glossaryText.trimmed() + u"\n\n"_s;
+    }
     if (!customInstructions.trimmed().isEmpty()) {
         prompt += u"Additional instructions from the user (follow them unless they conflict with the reply format):\n"_s;
         prompt += customInstructions.trimmed();
@@ -149,7 +153,7 @@ QCoro::Task<LlmClient::BatchResult> LlmClient::translate(QStringList lines, QStr
         {"model"_L1, m_config.model},
         {"messages"_L1,
          QJsonArray{
-             QJsonObject{{"role"_L1, "system"_L1}, {"content"_L1, systemPrompt(m_config.targetLanguage, m_config.translationPreset, m_config.customInstructions)}},
+             QJsonObject{{"role"_L1, "system"_L1}, {"content"_L1, systemPrompt(m_config.targetLanguage, m_config.translationPreset, m_config.glossaryText, m_config.customInstructions)}},
              QJsonObject{{"role"_L1, "user"_L1}, {"content"_L1, QString::fromUtf8(QJsonDocument(userContent).toJson(QJsonDocument::Compact))}},
          }},
     };
@@ -190,6 +194,39 @@ QCoro::Task<LlmClient::BatchResult> LlmClient::translate(QStringList lines, QStr
         result.translations.append(value.isString() && !value.toString().trimmed().isEmpty() ? value.toString().trimmed() : QString());
     }
     co_return result;
+}
+
+QCoro::Task<LlmClient::BatchResult> LlmClient::extractGlossary(QStringList lines, QString mediaTitle)
+{
+    const auto &preset = TranslationPresets::find(m_config.translationPreset);
+    const QString prompt = u"Identify recurring proper nouns and special terms in these subtitles. Return only JSON of the form {\"entries\":[{\"source\":\"...\",\"target\":\"...\"}]}. Include people, places, sects/clans, techniques, ranks and recurring special terms; omit ordinary words. Follow the target language and style preset.\nTarget language: "_s + m_config.targetLanguage + u"\nStyle guidance:\n"_s + preset.guidance;
+    const QJsonObject userContent{{"title"_L1, mediaTitle}, {"lines"_L1, QJsonArray::fromStringList(lines)}};
+    const QJsonObject body{{"model"_L1, m_config.model}, {"messages"_L1, QJsonArray{
+        QJsonObject{{"role"_L1, "system"_L1}, {"content"_L1, prompt}},
+        QJsonObject{{"role"_L1, "user"_L1}, {"content"_L1, QString::fromUtf8(QJsonDocument(userContent).toJson(QJsonDocument::Compact))}},
+    }}};
+    QNetworkRequest request(QUrl(m_config.baseUrl.toString() + u"/chat/completions"_s));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, u"application/json"_s);
+    if (!m_config.apiKey.isEmpty()) request.setRawHeader("Authorization", "Bearer " + m_config.apiKey.toUtf8());
+    request.setTransferTimeout(RequestTimeoutMs);
+    ReplyPtr reply(m_network->post(request, QJsonDocument(body).toJson(QJsonDocument::Compact)));
+    m_replies.append(reply.get());
+    co_await reply.get();
+    m_replies.removeAll(reply.get());
+    const QByteArray responseBody = reply->readAll();
+    if (reply->error() != QNetworkReply::NoError) co_return BatchResult{{}, describeHttpError(reply.get(), responseBody), isRetryable(reply.get())};
+    const QJsonObject response = QJsonDocument::fromJson(responseBody).object();
+    const QString content = response.value("choices"_L1).toArray().at(0).toObject().value("message"_L1).toObject().value("content"_L1).toString();
+    const QJsonObject object = extractJsonObject(content);
+    if (!object.contains("entries"_L1)) co_return BatchResult{{}, i18n("The model did not return a glossary: %1", content.left(300).simplified()), true};
+    QStringList encoded;
+    for (const QJsonValue &value : object.value("entries"_L1).toArray()) {
+        const QJsonObject entry = value.toObject();
+        const QString source = entry.value("source"_L1).toString().trimmed();
+        const QString target = entry.value("target"_L1).toString().trimmed();
+        if (!source.isEmpty() && !target.isEmpty()) encoded.append(source + u"\t"_s + target);
+    }
+    co_return BatchResult{encoded, {}, false};
 }
 
 QCoro::Task<LlmClient::ModelsResult> LlmClient::listModels()
