@@ -14,10 +14,20 @@ Kirigami.Dialog {
     required property var translator
 
     readonly property real removeButtonWidth: Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.smallSpacing * 2
+    readonly property bool hasIncompleteTerms: {
+        for (let i = 0; i < glossaryModel.count; ++i) {
+            const entry = glossaryModel.get(i)
+            if (!entry.source.trim() || !entry.target.trim()) {
+                return true
+            }
+        }
+        return false
+    }
+    property string saveError: ""
     // One inset for the header, content and footer so every edge lines up.
     readonly property real inset: Kirigami.Units.largeSpacing
 
-    title: KI18n.i18nc("@title:window", "Translation Glossary")
+    title: KI18n.i18nc("@title:window", "Edit Translation Glossary")
     standardButtons: Kirigami.Dialog.NoButton
     width: Math.min(parent.width * 0.9, Kirigami.Units.gridUnit * 38)
     height: Math.min(parent.height - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 30)
@@ -53,25 +63,28 @@ Kirigami.Dialog {
         })
     }
 
+    function saveGlossary() {
+        const entries = []
+        for (let i = 0; i < glossaryModel.count; ++i) {
+            const entry = glossaryModel.get(i)
+            entries.push({ source: entry.source, target: entry.target })
+        }
+        if (!translator.saveGlossary(entries)) {
+            saveError = translator.glossaryError || KI18n.i18nc("@info", "Could not save the translation glossary. Check that the storage location is writable.")
+            return
+        }
+        saveError = ""
+        root.accept()
+    }
+
     onOpened: {
+        saveError = ""
         glossaryModel.clear()
         for (const entry of translator.glossaryEntries) {
             glossaryModel.append(entry)
         }
         glossaryList.positionViewAtBeginning()
     }
-    onAccepted: {
-        const entries = []
-        for (let i = 0; i < glossaryModel.count; ++i) {
-            const entry = glossaryModel.get(i)
-            entries.push({
-                source: entry.source,
-                target: entry.target
-            })
-        }
-        translator.saveGlossary(entries)
-    }
-
     ListModel {
         id: glossaryModel
     }
@@ -94,7 +107,8 @@ Kirigami.Dialog {
             Button {
                 text: KI18n.i18nc("@action:button", "Save")
                 icon.name: "document-save"
-                onClicked: root.accept()
+                enabled: !root.hasIncompleteTerms
+                onClicked: root.saveGlossary()
             }
 
             Button {
@@ -112,8 +126,41 @@ Kirigami.Dialog {
         onTriggered: root.addTerm()
     }
 
-    contentItem: ColumnLayout {
-        spacing: Kirigami.Units.largeSpacing
+    contentItem: ScrollView {
+        id: contentScroll
+        clip: true
+        contentWidth: availableWidth
+        contentHeight: contentColumn.height
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+
+        // Fill the dialog normally; only scroll as a whole when the window is too
+        // short for the list's minimum height.
+        ColumnLayout {
+            id: contentColumn
+            width: contentScroll.availableWidth
+            height: Math.max(contentScroll.availableHeight, implicitHeight)
+            spacing: Kirigami.Units.largeSpacing
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: root.saveError.length > 0
+            type: Kirigami.MessageType.Error
+            text: root.saveError
+            showCloseButton: true
+            actions: Kirigami.Action {
+                text: KI18n.i18nc("@action:button", "Retry")
+                icon.name: "view-refresh"
+                onTriggered: root.saveGlossary()
+            }
+        }
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: root.hasIncompleteTerms
+            type: Kirigami.MessageType.Warning
+            text: KI18n.i18nc("@info", "Complete both fields for each term, or remove incomplete rows, before saving.")
+            showCloseButton: false
+        }
 
         RowLayout {
             Layout.fillWidth: true
@@ -169,6 +216,8 @@ Kirigami.Dialog {
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.minimumHeight: Kirigami.Units.gridUnit * 6
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 6
 
             ScrollView {
                 id: listScroll
@@ -240,6 +289,8 @@ Kirigami.Dialog {
                             Layout.preferredWidth: 1
                             Layout.minimumWidth: 0
                             text: termRow.source
+                            // Show the start of long terms, not the end.
+                            Component.onCompleted: cursorPosition = 0
                             placeholderText: KI18n.i18nc("@info:placeholder glossary source term", "Original term")
                             Accessible.name: KI18n.i18nc("@label:textbox glossary source term", "Original term")
                             onTextEdited: glossaryModel.setProperty(termRow.index, "source", text)
@@ -250,12 +301,14 @@ Kirigami.Dialog {
                             Layout.preferredWidth: 1
                             Layout.minimumWidth: 0
                             text: termRow.target
+                            // Show the start of long terms, not the end.
+                            Component.onCompleted: cursorPosition = 0
                             placeholderText: KI18n.i18nc("@info:placeholder glossary translated term", "Translation")
                             Accessible.name: KI18n.i18nc("@label:textbox glossary translated term", "Translation")
                             onTextEdited: glossaryModel.setProperty(termRow.index, "target", text)
                         }
 
-                        ToolButton {
+                        Button {
                             Layout.preferredWidth: root.removeButtonWidth
                             Layout.minimumWidth: root.removeButtonWidth
                             Layout.maximumWidth: root.removeButtonWidth
@@ -264,6 +317,7 @@ Kirigami.Dialog {
                             icon.name: "edit-delete"
                             icon.color: Kirigami.Theme.textColor
                             display: AbstractButton.IconOnly
+                            Accessible.name: text
                             text: KI18n.i18nc("@action:button remove glossary term", "Remove")
                             ToolTip.text: text
                             ToolTip.visible: hovered
@@ -283,5 +337,6 @@ Kirigami.Dialog {
                 helpfulAction: addTermAction
             }
         }
+    }
     }
 }
