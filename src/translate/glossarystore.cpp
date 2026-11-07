@@ -56,12 +56,28 @@ GlossaryStore::Glossary GlossaryStore::load(const QString &directory)
 bool GlossaryStore::save(const Glossary &glossary, QString *error)
 {
     const QString directory = QDir::cleanPath(glossary.directory);
+    for (const Entry &entry : glossary.entries) {
+        if (entry.source.trimmed().isEmpty() || entry.target.trimmed().isEmpty()) {
+            if (error) {
+                *error = QStringLiteral("Each glossary term must have both an original and a translation.");
+            }
+            return false;
+        }
+    }
     const QString path = pathForDirectory(directory);
-    QDir().mkpath(QFileInfo(path).absolutePath());
+    if (!QDir().mkpath(QFileInfo(path).absolutePath()) && !QFileInfo::exists(QFileInfo(path).absolutePath())) {
+        if (error) {
+            *error = QStringLiteral("Could not create the glossary storage directory.");
+        }
+        return false;
+    }
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly) || file.write(QJsonDocument(glossaryJson({directory, glossary.entries})).toJson(QJsonDocument::Indented)) < 0 || !file.commit()) {
         if (error) {
             *error = file.errorString();
+            if (error->isEmpty()) {
+                *error = QStringLiteral("Could not write the glossary file.");
+            }
         }
         return false;
     }

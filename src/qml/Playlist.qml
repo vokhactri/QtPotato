@@ -20,13 +20,13 @@ Page {
     property bool fullscreen: false
 
     readonly property int edge: QtPotatoSettings.playlistPosition === "left" ? Qt.LeftEdge : Qt.RightEdge
-    readonly property int buttonSize: Kirigami.Units.iconSizes.small
+    readonly property int buttonSize: Kirigami.Units.iconSizes.smallMedium
     property real customWidth: QtPotatoSettings.playlistWidth
 
     signal addFilesRequested()
 
     function limitWidth(width: real): real {
-        return Math.min(Math.max(width, 260), mainWindowWidth - 50)
+        return Math.min(Math.max(width, Kirigami.Units.gridUnit * 13), mainWindowWidth - Kirigami.Units.gridUnit * 2.5)
     }
 
     function toggle() {
@@ -63,7 +63,7 @@ Page {
                 icon.name: "list-add"
                 icon.width: root.buttonSize
                 icon.height: root.buttonSize
-                focusPolicy: Qt.NoFocus
+                focusPolicy: Qt.StrongFocus
                 onClicked: root.addFilesRequested()
             }
 
@@ -73,7 +73,7 @@ Page {
                 icon.width: root.buttonSize
                 icon.height: root.buttonSize
                 display: AbstractButton.IconOnly
-                focusPolicy: Qt.NoFocus
+                focusPolicy: Qt.StrongFocus
                 enabled: root.playlist.playingIndex >= 0
                 onClicked: playlistView.positionViewAtIndex(root.playlist.playingIndex, ListView.Center)
 
@@ -88,7 +88,7 @@ Page {
                 icon.width: root.buttonSize
                 icon.height: root.buttonSize
                 display: AbstractButton.IconOnly
-                focusPolicy: Qt.NoFocus
+                focusPolicy: Qt.StrongFocus
                 enabled: root.playlist.count > 0
                 onClicked: root.playlist.clear()
 
@@ -141,7 +141,7 @@ Page {
         ResizeHandler {
             id: resizeHandlerTall
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 8
+            width: Kirigami.Units.smallSpacing * 2
             height: parent.height
             onMoved: delta => root.customWidth = root.limitWidth(root.customWidth + (root.edge === Qt.RightEdge ? -delta : delta))
             onReleased: {
@@ -152,8 +152,8 @@ Page {
 
         Rectangle {
             anchors.centerIn: parent
-            width: 5
-            height: 50
+            width: Kirigami.Units.smallSpacing
+            height: Kirigami.Units.gridUnit * 2.5
             color: resizeHandlerTall.hovered ? Kirigami.Theme.highlightColor : Kirigami.Theme.alternateBackgroundColor
             radius: Kirigami.Units.cornerRadius
             border.width: 1
