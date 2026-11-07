@@ -6,7 +6,7 @@ import QtQuick
 import QtQuick.Controls
 import org.kde.ki18n
 
-Menu {
+AppMenu {
     id: root
 
     required property Actions actions
@@ -19,9 +19,9 @@ Menu {
         title: KI18n.i18nc("@title:menu", "&Track")
     }
     MenuSeparator {}
-    MenuItem { action: root.actions.mute }
-    MenuItem { action: root.actions.volumeUp }
-    MenuItem { action: root.actions.volumeDown }
-    MenuItem { action: root.actions.audioCycleUp }
-    MenuItem { action: root.actions.audioCycleDown }
+    AppMenuItem { action: root.actions.mute }
+    AppMenuItem { action: root.actions.volumeUp }
+    AppMenuItem { action: root.actions.volumeDown }
+    AppMenuItem { action: root.actions.audioCycleUp }
+    AppMenuItem { action: root.actions.audioCycleDown }
 }

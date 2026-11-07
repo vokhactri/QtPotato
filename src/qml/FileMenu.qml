@@ -6,16 +6,16 @@ import QtQuick
 import QtQuick.Controls
 import org.kde.ki18n
 
-Menu {
+AppMenu {
     id: root
 
     required property Actions actions
 
     title: KI18n.i18nc("@title:menu", "&File")
 
-    MenuItem { action: root.actions.openFile }
-    MenuItem { action: root.actions.openUrl }
+    AppMenuItem { action: root.actions.openFile }
+    AppMenuItem { action: root.actions.openUrl }
     RecentFilesMenu { actions: root.actions }
     MenuSeparator {}
-    MenuItem { action: root.actions.quit }
+    AppMenuItem { action: root.actions.quit }
 }

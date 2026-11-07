@@ -62,11 +62,14 @@ ecm_add_qml_module(qtpotato
 
 ecm_target_qml_sources(qtpotato SOURCES
     qml/Actions.qml
+    qml/AppMenu.qml
+    qml/AppMenuItem.qml
     qml/AudioMenu.qml
     qml/AudioTracksMenu.qml
     qml/FileMenu.qml
     qml/Footer.qml
     qml/GeneralSettings.qml
+    qml/GlossaryDialog.qml
     qml/HamburgerMenu.qml
     qml/Header.qml
     qml/HelpMenu.qml

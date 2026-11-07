@@ -6,34 +6,34 @@ import QtQuick
 import QtQuick.Controls
 import org.kde.ki18n
 
-Menu {
+AppMenu {
     id: root
 
     required property Actions actions
 
     title: KI18n.i18nc("@title:menu", "&Settings")
 
-    MenuItem {
+    AppMenuItem {
         text: KI18n.i18nc("@action:inmenu", "General")
         onTriggered: root.actions.settingsRequested("general")
     }
-    MenuItem {
+    AppMenuItem {
         text: KI18n.i18nc("@action:inmenu", "Playback")
         onTriggered: root.actions.settingsRequested("playback")
     }
-    MenuItem {
+    AppMenuItem {
         text: KI18n.i18nc("@action:inmenu", "Subtitles")
         onTriggered: root.actions.settingsRequested("subtitles")
     }
-    MenuItem {
+    AppMenuItem {
         text: KI18n.i18nc("@action:inmenu", "Translation")
         onTriggered: root.actions.settingsRequested("translation")
     }
-    MenuItem {
+    AppMenuItem {
         text: KI18n.i18nc("@action:inmenu", "Playlist")
         onTriggered: root.actions.settingsRequested("playlist")
     }
-    MenuItem {
+    AppMenuItem {
         text: KI18n.i18nc("@action:inmenu", "About")
         onTriggered: root.actions.settingsRequested("about")
     }

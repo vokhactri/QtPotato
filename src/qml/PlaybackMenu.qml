@@ -6,41 +6,41 @@ import QtQuick
 import QtQuick.Controls
 import org.kde.ki18n
 
-Menu {
+AppMenu {
     id: root
 
     required property Actions actions
 
     title: KI18n.i18nc("@title:menu", "&Playback")
 
-    MenuItem { action: root.actions.playPause }
-    MenuItem { action: root.actions.stop }
-    MenuItem { action: root.actions.playNextFile }
-    MenuItem { action: root.actions.playPreviousFile }
-    MenuItem { action: root.actions.restart }
+    AppMenuItem { action: root.actions.playPause }
+    AppMenuItem { action: root.actions.stop }
+    AppMenuItem { action: root.actions.playNextFile }
+    AppMenuItem { action: root.actions.playPreviousFile }
+    AppMenuItem { action: root.actions.restart }
     MenuSeparator {}
-    MenuItem { action: root.actions.speedUp }
-    MenuItem { action: root.actions.speedDown }
-    MenuItem { action: root.actions.speedReset }
+    AppMenuItem { action: root.actions.speedUp }
+    AppMenuItem { action: root.actions.speedDown }
+    AppMenuItem { action: root.actions.speedReset }
     MenuSeparator {}
-    Menu {
+    AppMenu {
         title: KI18n.i18nc("@title:menu", "Seek")
-        MenuItem { action: root.actions.seekForwardSmall }
-        MenuItem { action: root.actions.seekBackwardSmall }
+        AppMenuItem { action: root.actions.seekForwardSmall }
+        AppMenuItem { action: root.actions.seekBackwardSmall }
         MenuSeparator {}
-        MenuItem { action: root.actions.seekForwardMedium }
-        MenuItem { action: root.actions.seekBackwardMedium }
+        AppMenuItem { action: root.actions.seekForwardMedium }
+        AppMenuItem { action: root.actions.seekBackwardMedium }
         MenuSeparator {}
-        MenuItem { action: root.actions.seekForwardBig }
-        MenuItem { action: root.actions.seekBackwardBig }
+        AppMenuItem { action: root.actions.seekForwardBig }
+        AppMenuItem { action: root.actions.seekBackwardBig }
         MenuSeparator {}
-        MenuItem { action: root.actions.seekNextSubtitle }
-        MenuItem { action: root.actions.seekPreviousSubtitle }
+        AppMenuItem { action: root.actions.seekNextSubtitle }
+        AppMenuItem { action: root.actions.seekPreviousSubtitle }
         MenuSeparator {}
-        MenuItem { action: root.actions.seekNextChapter }
-        MenuItem { action: root.actions.seekPreviousChapter }
+        AppMenuItem { action: root.actions.seekNextChapter }
+        AppMenuItem { action: root.actions.seekPreviousChapter }
         MenuSeparator {}
-        MenuItem { action: root.actions.frameStepForward }
-        MenuItem { action: root.actions.frameStepBackward }
+        AppMenuItem { action: root.actions.frameStepForward }
+        AppMenuItem { action: root.actions.frameStepBackward }
     }
 }

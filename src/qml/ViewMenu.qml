@@ -6,16 +6,16 @@ import QtQuick
 import QtQuick.Controls
 import org.kde.ki18n
 
-Menu {
+AppMenu {
     id: root
 
     required property Actions actions
 
     title: KI18n.i18nc("@title:menu", "&View")
 
-    MenuItem { action: root.actions.toggleFullscreen }
-    MenuItem { action: root.actions.togglePlaylist }
+    AppMenuItem { action: root.actions.toggleFullscreen }
+    AppMenuItem { action: root.actions.togglePlaylist }
     MenuSeparator {}
-    MenuItem { action: root.actions.toggleMenuBar }
-    MenuItem { action: root.actions.toggleHeader }
+    AppMenuItem { action: root.actions.toggleMenuBar }
+    AppMenuItem { action: root.actions.toggleHeader }
 }

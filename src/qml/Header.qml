@@ -79,8 +79,8 @@ ToolBar {
                 enabled: true
 
                 MenuSeparator {}
-                MenuItem { action: root.actions.translateSubtitle }
-                MenuItem { action: root.actions.addSubtitle }
+                AppMenuItem { action: root.actions.translateSubtitle }
+                AppMenuItem { action: root.actions.addSubtitle }
             }
         }
 

@@ -7,24 +7,24 @@ import QtQuick.Controls
 import org.kde.ki18n
 
 // Right click menu of the video.
-Menu {
+AppMenu {
     id: root
 
     required property Actions actions
     required property MpvItem mpv
 
-    MenuItem { action: root.actions.playPause }
-    MenuItem { action: root.actions.playNextFile }
-    MenuItem { action: root.actions.playPreviousFile }
-    Menu {
+    AppMenuItem { action: root.actions.playPause }
+    AppMenuItem { action: root.actions.playNextFile }
+    AppMenuItem { action: root.actions.playPreviousFile }
+    AppMenu {
         title: KI18n.i18nc("@title:menu", "Playback Speed")
-        MenuItem { action: root.actions.speedUp }
-        MenuItem { action: root.actions.speedDown }
-        MenuItem { action: root.actions.speedReset }
+        AppMenuItem { action: root.actions.speedUp }
+        AppMenuItem { action: root.actions.speedDown }
+        AppMenuItem { action: root.actions.speedReset }
     }
     MenuSeparator {}
-    MenuItem { action: root.actions.openFile }
-    MenuItem { action: root.actions.openUrl }
+    AppMenuItem { action: root.actions.openFile }
+    AppMenuItem { action: root.actions.openUrl }
     MenuSeparator {}
     SubtitleTracksMenu {
         mpv: root.mpv
@@ -40,7 +40,7 @@ Menu {
         mpv: root.mpv
         title: KI18n.i18nc("@title:menu", "Audio Track")
     }
-    MenuItem { action: root.actions.translateSubtitle }
+    AppMenuItem { action: root.actions.translateSubtitle }
     MenuSeparator {}
     VideoMenu { actions: root.actions }
     SubtitlesMenu {
@@ -52,10 +52,10 @@ Menu {
         mpv: root.mpv
     }
     MenuSeparator {}
-    MenuItem { action: root.actions.toggleFullscreen }
-    MenuItem { action: root.actions.togglePlaylist }
-    MenuItem { action: root.actions.toggleMenuBar }
-    MenuItem { action: root.actions.toggleHeader }
+    AppMenuItem { action: root.actions.toggleFullscreen }
+    AppMenuItem { action: root.actions.togglePlaylist }
+    AppMenuItem { action: root.actions.toggleMenuBar }
+    AppMenuItem { action: root.actions.toggleHeader }
     MenuSeparator {}
-    MenuItem { action: root.actions.configure }
+    AppMenuItem { action: root.actions.configure }
 }
