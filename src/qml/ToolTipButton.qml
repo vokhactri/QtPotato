@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
+import org.kde.ki18n
 import QtQuick.Controls
 import org.kde.kirigami as Kirigami
 
@@ -9,10 +10,21 @@ import org.kde.kirigami as Kirigami
 ToolButton {
     id: root
 
+    // Space activates the focused control before the window's playback action.
+    Keys.onShortcutOverride: event => {
+        if (event.key === Qt.Key_Space && event.modifiers === Qt.NoModifier) {
+            event.accepted = true
+        }
+    }
+
     required property string toolTipText
 
     icon.name: "documentinfo"
-    focusPolicy: Qt.NoFocus
+    text: KI18n.i18nc("@action:button", "Help")
+    display: AbstractButton.IconOnly
+    Accessible.name: text
+    Accessible.description: toolTipText
+    focusPolicy: Qt.StrongFocus
     checkable: true
 
     ToolTip {
@@ -21,11 +33,8 @@ ToolButton {
         delay: root.checked ? 0 : Kirigami.Units.toolTipDelay
         timeout: -1
         closePolicy: Popup.NoAutoClose
-        contentItem: Label {
-            text: root.toolTipText
-            wrapMode: Text.WordWrap
-            width: Math.min(implicitWidth, Kirigami.Units.gridUnit * 20)
-        }
-        width: Math.min(contentItem.implicitWidth, Kirigami.Units.gridUnit * 20) + leftPadding + rightPadding
+        text: root.toolTipText
+        x: (root.width - width) / 2
+        width: Math.min(implicitWidth, Kirigami.Units.gridUnit * 20, root.Window.window.width - Kirigami.Units.largeSpacing * 2)
     }
 }
