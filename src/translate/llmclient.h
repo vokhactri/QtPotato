@@ -19,6 +19,8 @@ public:
         QString apiKey;
         QString model;
         QString targetLanguage;
+        QString translationPreset;
+        QString customInstructions;
     };
 
     struct BatchResult {
