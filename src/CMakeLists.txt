@@ -34,6 +34,8 @@ add_executable(qtpotato
     playlist/playlistmodel.h
     translate/apikeystore.cpp
     translate/apikeystore.h
+    translate/glossarystore.cpp
+    translate/glossarystore.h
     translate/llmclient.cpp
     translate/llmclient.h
     translate/translationservice.cpp

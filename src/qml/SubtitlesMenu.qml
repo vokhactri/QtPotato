@@ -26,6 +26,7 @@ Menu {
     }
     MenuSeparator {}
     MenuItem { action: root.actions.translateSubtitle }
+    MenuItem { action: root.actions.editGlossary }
     MenuItem {
         action: root.actions.cancelTranslation
         visible: root.actions.cancelTranslation.enabled

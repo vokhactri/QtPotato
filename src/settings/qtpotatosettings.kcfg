@@ -130,6 +130,10 @@
       <label>Additional instructions for subtitle translation</label>
       <default></default>
     </entry>
+    <entry name="AutoBuildGlossary" type="Bool">
+      <label>Automatically build a glossary before translating</label>
+      <default>true</default>
+    </entry>
     <entry name="BatchSize" type="Int">
       <label>Subtitle lines sent per request</label>
       <default>40</default>
