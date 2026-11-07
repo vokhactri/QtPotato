@@ -9,7 +9,7 @@ import QtQuick.Controls
 import org.kde.ki18n
 
 // Checkable list of audio tracks.
-Menu {
+AppMenu {
     id: root
 
     required property MpvItem mpv
@@ -25,7 +25,7 @@ Menu {
 
     Instantiator {
         model: root.mpv.audioTracks
-        delegate: MenuItem {
+        delegate: AppMenuItem {
             required property var modelData
             text: root.trackLabel(modelData)
             checkable: true

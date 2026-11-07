@@ -6,13 +6,13 @@ import QtQuick
 import QtQuick.Controls
 import org.kde.ki18n
 
-Menu {
+AppMenu {
     id: root
 
     required property Actions actions
 
     title: KI18n.i18nc("@title:menu", "&Help")
 
-    MenuItem { action: root.actions.about }
-    MenuItem { action: root.actions.reportBug }
+    AppMenuItem { action: root.actions.about }
+    AppMenuItem { action: root.actions.reportBug }
 }

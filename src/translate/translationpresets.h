@@ -11,6 +11,7 @@ namespace TranslationPresets
 struct Preset {
     QString id;
     QString name;
+    QString description;
     QString guidance;
 };
 

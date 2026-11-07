@@ -8,7 +8,7 @@ import QtQuick
 import QtQuick.Controls
 import org.kde.ki18n
 
-Menu {
+AppMenu {
     id: root
 
     required property Actions actions
@@ -18,7 +18,7 @@ Menu {
 
     Instantiator {
         model: RecentFilesModel
-        delegate: MenuItem {
+        delegate: AppMenuItem {
             required property url url
             required property string name
             required property string path
@@ -35,7 +35,7 @@ Menu {
 
     MenuSeparator {}
 
-    MenuItem {
+    AppMenuItem {
         text: KI18n.i18nc("@action:inmenu", "Clear List")
         icon.name: "edit-clear-history"
         onTriggered: RecentFilesModel.clear()
