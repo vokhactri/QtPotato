@@ -10,7 +10,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.ki18n
 
-// Flat progress bar of Haruna's footer: click or drag to seek, hover for the time,
+// Playback position: click or drag to seek, hover for the time,
 // chapter marks, right click for the chapter list, wheel to seek.
 Slider {
     id: root
@@ -19,7 +19,7 @@ Slider {
     required property Actions actions
 
     readonly property alias chaptersPopupOpen: chaptersPopup.visible
-    readonly property bool showChapterMarkers: root.mpv.chapters.length * 20 < width
+    readonly property bool showChapterMarkers: root.mpv.chapters.length * Kirigami.Units.gridUnit < width
     // Playing state before a drag started; playback pauses while dragging.
     property bool pausedBeforeDrag: false
 
@@ -47,91 +47,81 @@ Slider {
         return chapter ? `${formatTime(time)} - ${chapter}` : formatTime(time)
     }
 
+    Accessible.name: KI18n.i18nc("@label:slider", "Playback position")
+    Accessible.description: timeLabel(value)
+    stepSize: 1
+
     from: 0
     to: Math.max(root.mpv.duration, 0)
     enabled: root.mpv.fileLoaded && root.mpv.duration > 0
-    focusPolicy: Qt.NoFocus
-    leftPadding: 0
-    rightPadding: 0
+    focusPolicy: Qt.StrongFocus
 
-    handle: Item { visible: false }
-
-    background: Rectangle {
-        id: progressBarBackground
-
-        color: Kirigami.Theme.alternateBackgroundColor
-        scale: root.mirrored ? -1 : 1
-
-        Rectangle {
-            width: root.visualPosition * parent.width
-            height: parent.height
-            color: Kirigami.Theme.highlightColor
+    // Preserve the Slider's own arrow-key behavior when playback shortcuts exist.
+    Keys.onShortcutOverride: event => {
+        if (event.modifiers === Qt.NoModifier && [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down, Qt.Key_Home, Qt.Key_End].includes(event.key)) {
+            event.accepted = true
         }
+    }
+    Keys.onPressed: event => {
+        if (event.modifiers === Qt.NoModifier && (event.key === Qt.Key_Home || event.key === Qt.Key_End)) {
+            value = event.key === Qt.Key_Home ? from : to
+            moved()
+            event.accepted = true
+        }
+    }
 
-        Repeater {
-            model: root.showChapterMarkers ? root.mpv.chapters : []
-            delegate: Rectangle {
-                required property var modelData
-                x: modelData.time / root.mpv.duration * progressBarBackground.width
-                width: 2
-                height: progressBarBackground.height
-                color: Kirigami.Theme.textColor
+    Repeater {
+        model: root.showChapterMarkers ? root.mpv.chapters : []
+        delegate: Rectangle {
+            required property var modelData
+            x: root.leftPadding + (root.mirrored ? 1 - modelData.time / root.to : modelData.time / root.to) * root.availableWidth
+            anchors.verticalCenter: parent.verticalCenter
+            width: Kirigami.Units.smallSpacing / 2
+            height: Kirigami.Units.smallSpacing
+            color: Kirigami.Theme.textColor
+        }
+    }
+
+    ToolTip {
+        id: timeToolTip
+        parent: root
+        property real pointerX: 0
+
+        x: {
+            const windowX = root.mapToItem(root.Window.window.contentItem, 0, 0).x
+            return Math.max(Kirigami.Units.largeSpacing - windowX,
+                Math.min(root.Window.window.width - width - Kirigami.Units.largeSpacing - windowX, pointerX - width / 2))
+        }
+        y: -height - Kirigami.Units.largeSpacing
+        width: Math.min(implicitWidth, root.Window.window.width - Kirigami.Units.largeSpacing * 2)
+        visible: (mouseArea.containsMouse || root.pressed) && root.mpv.duration > 0
+        text: root.timeLabel(root.pressed ? root.value : pointerX / Math.max(1, root.width) * root.to)
+    }
+
+    MouseArea {
+        id: mouseArea
+        anchors.fill: parent
+        hoverEnabled: true
+        // Left button is the slider's own.
+        acceptedButtons: Qt.MiddleButton | Qt.RightButton
+        onPositionChanged: timeToolTip.pointerX = mouseX
+        onClicked: mouse => {
+            if (mouse.button === Qt.MiddleButton) {
+                const time = mouseX / width * root.to
+                const next = root.mpv.chapters.findIndex(chapter => chapter.time > time)
+                if (next >= 0) {
+                    root.mpv.chapter = next
+                }
+            } else if (mouse.button === Qt.RightButton && root.mpv.chapters.length > 0) {
+                chaptersPopup.x = Math.max(0, Math.min(root.width - chaptersPopup.width, mouseX - chaptersPopup.width / 2))
+                chaptersPopup.open()
             }
         }
-
-        Rectangle {
-            id: timeToolTip
-
-            property real pointerX: 0
-
-            x: Math.max(0, Math.min(parent.width - width, pointerX - width / 2))
-            y: -height - Kirigami.Units.largeSpacing
-            z: 10
-            width: timeLabel.implicitWidth + Kirigami.Units.smallSpacing * 2
-            height: timeLabel.implicitHeight + Kirigami.Units.smallSpacing * 2
-            visible: (mouseArea.containsMouse || root.pressed) && root.mpv.duration > 0
-            color: Kirigami.Theme.backgroundColor
-            radius: Kirigami.Units.cornerRadius
-            border.width: 1
-            border.color: Qt.darker(Kirigami.Theme.backgroundColor, 1.2)
-
-            Label {
-                id: timeLabel
-                anchors.centerIn: parent
-                text: {
-                    const time = root.pressed
-                        ? root.value
-                        : timeToolTip.pointerX / Math.max(1, progressBarBackground.width) * root.to
-                    return root.timeLabel(time)
-                }
-            }
-        }
-
-        MouseArea {
-            id: mouseArea
-            anchors.fill: parent
-            hoverEnabled: true
-            // Left button is the slider's own.
-            acceptedButtons: Qt.MiddleButton | Qt.RightButton
-            onPositionChanged: timeToolTip.pointerX = mouseX
-            onClicked: mouse => {
-                if (mouse.button === Qt.MiddleButton) {
-                    const time = mouseX / width * root.to
-                    const next = root.mpv.chapters.findIndex(chapter => chapter.time > time)
-                    if (next >= 0) {
-                        root.mpv.chapter = next
-                    }
-                } else if (mouse.button === Qt.RightButton && root.mpv.chapters.length > 0) {
-                    chaptersPopup.x = Math.max(0, Math.min(root.width - chaptersPopup.width, mouseX - chaptersPopup.width / 2))
-                    chaptersPopup.open()
-                }
-            }
-            onWheel: wheel => {
-                if (wheel.angleDelta.y > 0) {
-                    root.actions.seekForwardMedium.trigger()
-                } else if (wheel.angleDelta.y < 0) {
-                    root.actions.seekBackwardMedium.trigger()
-                }
+        onWheel: wheel => {
+            if (wheel.angleDelta.y > 0) {
+                root.actions.seekForwardMedium.trigger()
+            } else if (wheel.angleDelta.y < 0) {
+                root.actions.seekBackwardMedium.trigger()
             }
         }
     }

@@ -13,6 +13,13 @@ import org.kde.kirigami as Kirigami
 Item {
     id: root
 
+    // Space activates the focused control before the window's playback action.
+    Keys.onShortcutOverride: event => {
+        if (event.key === Qt.Key_Space && event.modifiers === Qt.NoModifier) {
+            event.accepted = true
+        }
+    }
+
     required property Actions actions
     required property MpvVideo mpv
     property bool fullscreen: false
@@ -22,9 +29,17 @@ Item {
     readonly property bool isFloating: QtPotatoSettings.footerStyle === "floating"
     // Takes space below the video (instead of covering it).
     readonly property bool isDocked: !isFloating && !fullscreen
-    readonly property bool isSmallSize: width < 600
+    readonly property bool isSmallSize: width < Kirigami.Units.gridUnit * 30
     readonly property int buttonSize: isSmallSize ? Kirigami.Units.iconSizes.small : Kirigami.Units.iconSizes.smallMedium
-    readonly property bool busy: footer.hovered || hamburgerMenu.isOpen || seekBar.chaptersPopupOpen || seekBar.pressed
+    readonly property bool busy: footer.hovered || hamburgerMenu.isOpen || seekBar.chaptersPopupOpen || seekBar.pressed || controlHasFocus
+    readonly property bool controlHasFocus: {
+        let item = root.Window.window?.activeFocusItem
+        while (item) {
+            if (item === footer) return true
+            item = item.parent
+        }
+        return false
+    }
     property bool shown: true
 
     implicitHeight: isFloating
@@ -92,7 +107,7 @@ Item {
 
         x: (root.width - width) / 2
         width: root.isFloating
-               ? Math.min(root.width - Kirigami.Units.largeSpacing * (root.isSmallSize ? 2 : 4), 900)
+               ? Math.min(root.width - Kirigami.Units.largeSpacing * (root.isSmallSize ? 2 : 4), Kirigami.Units.gridUnit * 50)
                : root.width
         state: root.shown ? "visible" : "hidden"
         padding: Kirigami.Units.smallSpacing
@@ -112,16 +127,17 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            spacing: 0
+            spacing: Kirigami.Units.smallSpacing
 
             RowLayout {
-                spacing: root.isSmallSize ? 1 : Kirigami.Units.smallSpacing
+                spacing: Kirigami.Units.mediumSpacing
 
                 HamburgerMenu {
                     id: hamburgerMenu
                     actions: root.actions
                     mpv: root.mpv
                     inFooter: true
+                    focusPolicy: Qt.StrongFocus
                     visible: root.showMenuButton
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
@@ -133,7 +149,7 @@ Item {
                     display: AbstractButton.IconOnly
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
-                    focusPolicy: Qt.NoFocus
+                    focusPolicy: Qt.StrongFocus
 
                     ToolTip.text: root.mpv.paused ? KI18n.i18nc("@info:tooltip", "Start playback") : KI18n.i18nc("@info:tooltip", "Pause playback")
                     ToolTip.visible: hovered
@@ -146,7 +162,7 @@ Item {
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
                     display: AbstractButton.IconOnly
-                    focusPolicy: Qt.NoFocus
+                    focusPolicy: Qt.StrongFocus
 
                     ToolTip.text: KI18n.i18nc("@info:tooltip", "Play previous file")
                     ToolTip.visible: hovered
@@ -159,7 +175,7 @@ Item {
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
                     display: AbstractButton.IconOnly
-                    focusPolicy: Qt.NoFocus
+                    focusPolicy: Qt.StrongFocus
 
                     ToolTip.text: KI18n.i18nc("@info:tooltip", "Play next file")
                     ToolTip.visible: hovered
@@ -171,7 +187,6 @@ Item {
                     mpv: root.mpv
                     actions: root.actions
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 20
                 }
 
                 ToolButton {
@@ -180,7 +195,7 @@ Item {
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
                     display: AbstractButton.IconOnly
-                    focusPolicy: Qt.NoFocus
+                    focusPolicy: Qt.StrongFocus
 
                     ToolTip.text: root.actions.mute.text
                     ToolTip.visible: hovered
@@ -188,9 +203,21 @@ Item {
                 }
 
                 VolumeSlider {
+                    id: volumeSlider
                     mpv: root.mpv
-                    Layout.preferredWidth: root.isSmallSize ? 60 : 100
-                    Layout.preferredHeight: 20
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * (root.isSmallSize ? 3 : 5)
+                }
+
+                Label {
+                    text: root.mpv.mute ? KI18n.i18nc("@info volume muted", "Muted") : KI18n.i18nc("@info volume percentage", "%1%", Math.round(volumeSlider.value))
+                    font: Kirigami.Theme.smallFont
+                    Layout.minimumWidth: volumeTextMetrics.width
+
+                    TextMetrics {
+                        id: volumeTextMetrics
+                        font: Kirigami.Theme.smallFont
+                        text: KI18n.i18nc("@info volume percentage", "%1%", root.mpv.volumeMax)
+                    }
                 }
 
                 ToolButton {
@@ -198,7 +225,7 @@ Item {
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
                     display: AbstractButton.IconOnly
-                    focusPolicy: Qt.NoFocus
+                    focusPolicy: Qt.StrongFocus
                     visible: !QtPotatoSettings.playlistToggleWithMouse
 
                     ToolTip.text: text
@@ -208,6 +235,8 @@ Item {
             }
 
             RowLayout {
+                spacing: Kirigami.Units.largeSpacing
+
                 LabelWithTooltip {
                     text: root.mpv.mediaTitle
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
