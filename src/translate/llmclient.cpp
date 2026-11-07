@@ -1,5 +1,7 @@
 #include "llmclient.h"
 
+#include "translationpresets.h"
+
 #include <KLocalizedString>
 
 #include <QCoroNetworkReply>
@@ -28,19 +30,29 @@ struct ReplyDeleter {
 };
 using ReplyPtr = std::unique_ptr<QNetworkReply, ReplyDeleter>;
 
-QString systemPrompt(const QString &language)
+QString systemPrompt(const QString &language, const QString &presetId, const QString &customInstructions)
 {
-    return uR"(You are a professional subtitle translator. Translate subtitles into %1.
+    const auto &preset = TranslationPresets::find(presetId);
+    QString prompt = uR"(You are a professional subtitle translator. Translate subtitles into %1.
 
 The user sends a JSON object:
 - "title": the video title, for context.
 - "context": the subtitle lines right before this batch, for context only. Do not translate them.
 - "lines": an object that maps ids to subtitle lines.
 
-Translate every entry of "lines" into natural, spoken %1 that fits the scene and the speaker. Keep names and the tone. Translate each entry on its own; never merge, split, skip or reorder entries.
+Translate every entry of "lines" into natural, spoken %1 that fits the scene and the speaker. Translate each entry on its own; never merge, split, skip or reorder entries.
 
-Reply with only a JSON object that maps every id to its translation, for example {"1": "...", "2": "..."}. No explanations, no Markdown.)"_s
-        .arg(language);
+Style guidance:
+%2
+
+)"_s
+        .arg(language, preset.guidance);
+    if (!customInstructions.trimmed().isEmpty()) {
+        prompt += u"Additional instructions from the user (follow them unless they conflict with the reply format):\n"_s;
+        prompt += customInstructions.trimmed();
+    }
+    prompt += u"\n\nReply with only a JSON object that maps every id to its translation, for example {\"1\": \"...\", \"2\": \"...\"}. No explanations, no Markdown."_s;
+    return prompt;
 }
 
 // Pulls the error message out of an OpenAI-style error body, falling back to the raw text.
@@ -137,7 +149,7 @@ QCoro::Task<LlmClient::BatchResult> LlmClient::translate(QStringList lines, QStr
         {"model"_L1, m_config.model},
         {"messages"_L1,
          QJsonArray{
-             QJsonObject{{"role"_L1, "system"_L1}, {"content"_L1, systemPrompt(m_config.targetLanguage)}},
+             QJsonObject{{"role"_L1, "system"_L1}, {"content"_L1, systemPrompt(m_config.targetLanguage, m_config.translationPreset, m_config.customInstructions)}},
              QJsonObject{{"role"_L1, "user"_L1}, {"content"_L1, QString::fromUtf8(QJsonDocument(userContent).toJson(QJsonDocument::Compact))}},
          }},
     };

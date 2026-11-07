@@ -38,6 +38,8 @@ add_executable(qtpotato
     translate/llmclient.h
     translate/translationservice.cpp
     translate/translationservice.h
+    translate/translationpresets.cpp
+    translate/translationpresets.h
 )
 
 kconfig_target_kcfg_file(qtpotato
