@@ -5,27 +5,21 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import org.kde.ki18n
 
 SettingsBasePage {
     id: root
 
-    GridLayout {
-        columns: 2
+    Kirigami.FormLayout {
 
         SettingsHeader {
             text: KI18n.i18nc("@title", "Seeking")
-            topMargin: 0
-            Layout.columnSpan: 2
             Layout.fillWidth: true
         }
 
-        Label {
-            text: KI18n.i18nc("@label:spinbox", "Small step")
-            Layout.alignment: Qt.AlignRight
-        }
-
         SpinBox {
+            Kirigami.FormData.label: KI18n.i18nc("@label:spinbox", "Small step")
             from: 1
             to: 600
             value: QtPotatoSettings.seekSmallStep
@@ -37,12 +31,8 @@ SettingsBasePage {
             }
         }
 
-        Label {
-            text: KI18n.i18nc("@label:spinbox", "Medium step")
-            Layout.alignment: Qt.AlignRight
-        }
-
         SpinBox {
+            Kirigami.FormData.label: KI18n.i18nc("@label:spinbox", "Medium step")
             from: 1
             to: 600
             value: QtPotatoSettings.seekMediumStep
@@ -54,12 +44,8 @@ SettingsBasePage {
             }
         }
 
-        Label {
-            text: KI18n.i18nc("@label:spinbox", "Big step")
-            Layout.alignment: Qt.AlignRight
-        }
-
         SpinBox {
+            Kirigami.FormData.label: KI18n.i18nc("@label:spinbox", "Big step")
             from: 1
             to: 600
             value: QtPotatoSettings.seekBigStep
@@ -73,16 +59,11 @@ SettingsBasePage {
 
         SettingsHeader {
             text: KI18n.i18nc("@title", "Audio")
-            Layout.columnSpan: 2
             Layout.fillWidth: true
         }
 
-        Label {
-            text: KI18n.i18nc("@label:spinbox", "Volume step")
-            Layout.alignment: Qt.AlignRight
-        }
-
         SpinBox {
+            Kirigami.FormData.label: KI18n.i18nc("@label:spinbox", "Volume step")
             from: 1
             to: 100
             value: QtPotatoSettings.volumeStep

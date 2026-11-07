@@ -13,23 +13,19 @@ SettingsBasePage {
 
     required property MpvItem mpv
 
-    GridLayout {
-        columns: 2
+    Kirigami.FormLayout {
 
         SettingsHeader {
             text: KI18n.i18nc("@title", "Interface")
-            topMargin: 0
-            Layout.columnSpan: 2
             Layout.fillWidth: true
         }
 
-        Label {
-            text: KI18n.i18nc("@label:listbox", "Footer style")
-            Layout.alignment: Qt.AlignRight
-        }
-
         RowLayout {
+            spacing: Kirigami.Units.smallSpacing
+            Kirigami.FormData.label: KI18n.i18nc("@label:listbox", "Footer style")
+            Kirigami.FormData.buddyFor: footerStyleCombo
             ComboBox {
+                id: footerStyleCombo
                 textRole: "text"
                 valueRole: "value"
                 model: [
@@ -48,9 +44,7 @@ SettingsBasePage {
             }
         }
 
-        Item { Layout.preferredWidth: 1 }
-
-        CheckBox {
+        Switch {
             text: KI18n.i18nc("@option:check", "Show menu bar")
             checked: QtPotatoSettings.showMenuBar
             onClicked: {
@@ -59,9 +53,7 @@ SettingsBasePage {
             }
         }
 
-        Item { Layout.preferredWidth: 1 }
-
-        CheckBox {
+        Switch {
             text: KI18n.i18nc("@option:check", "Show toolbar")
             checked: QtPotatoSettings.showHeader
             onClicked: {
@@ -70,13 +62,12 @@ SettingsBasePage {
             }
         }
 
-        Label {
-            text: KI18n.i18nc("@label:spinbox", "Maximum recent files")
-            Layout.alignment: Qt.AlignRight
-        }
-
         RowLayout {
+            spacing: Kirigami.Units.smallSpacing
+            Kirigami.FormData.label: KI18n.i18nc("@label:spinbox", "Maximum recent files")
+            Kirigami.FormData.buddyFor: maxRecentSpin
             SpinBox {
+                id: maxRecentSpin
                 from: 0
                 to: 50
                 value: QtPotatoSettings.maxRecentFiles
@@ -93,14 +84,12 @@ SettingsBasePage {
 
         SettingsHeader {
             text: KI18n.i18nc("@title", "mpv")
-            Layout.columnSpan: 2
             Layout.fillWidth: true
         }
 
-        Item { Layout.preferredWidth: 1 }
-
         RowLayout {
-            CheckBox {
+            spacing: Kirigami.Units.smallSpacing
+            Switch {
                 text: KI18n.i18nc("@option:check", "Use mpv.conf")
                 checked: QtPotatoSettings.loadMpvConfig
                 onClicked: {
@@ -114,7 +103,13 @@ SettingsBasePage {
             }
         }
 
-        Item { Layout.preferredWidth: 1 }
+        Label {
+            text: KI18n.i18nc("@info", "Restart QtPotato to apply changes to this setting or to mpv.conf.")
+            wrapMode: Text.WordWrap
+            font: Kirigami.Theme.smallFont
+            color: Kirigami.Theme.disabledTextColor
+            Layout.fillWidth: true
+        }
 
         Label {
             text: root.mpv.loadedUserConfigFiles.length > 0
@@ -125,11 +120,6 @@ SettingsBasePage {
             wrapMode: Text.WordWrap
             opacity: 0.7
             Layout.fillWidth: true
-        }
-
-        Item {
-            Layout.preferredWidth: 1
-            visible: root.mpv.skippedUserOptions.length > 0
         }
 
         Label {
