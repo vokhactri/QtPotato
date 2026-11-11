@@ -13,7 +13,8 @@ import org.kde.kirigami as Kirigami
 Item {
     id: root
 
-    // Space activates the focused control before the window's playback action.
+    // Space activates the focused control before the window's playback action. The
+    // controls take focus only from Tab, so a click leaves Space for playback.
     Keys.onShortcutOverride: event => {
         if (event.key === Qt.Key_Space && event.modifiers === Qt.NoModifier) {
             event.accepted = true
@@ -137,7 +138,7 @@ Item {
                     actions: root.actions
                     mpv: root.mpv
                     inFooter: true
-                    focusPolicy: Qt.StrongFocus
+                    focusPolicy: Qt.TabFocus
                     visible: root.showMenuButton
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
@@ -149,7 +150,7 @@ Item {
                     display: AbstractButton.IconOnly
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
-                    focusPolicy: Qt.StrongFocus
+                    focusPolicy: Qt.TabFocus
 
                     ToolTip.text: root.mpv.paused ? KI18n.i18nc("@info:tooltip", "Start playback") : KI18n.i18nc("@info:tooltip", "Pause playback")
                     ToolTip.visible: hovered
@@ -162,7 +163,7 @@ Item {
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
                     display: AbstractButton.IconOnly
-                    focusPolicy: Qt.StrongFocus
+                    focusPolicy: Qt.TabFocus
 
                     ToolTip.text: KI18n.i18nc("@info:tooltip", "Play previous file")
                     ToolTip.visible: hovered
@@ -175,7 +176,7 @@ Item {
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
                     display: AbstractButton.IconOnly
-                    focusPolicy: Qt.StrongFocus
+                    focusPolicy: Qt.TabFocus
 
                     ToolTip.text: KI18n.i18nc("@info:tooltip", "Play next file")
                     ToolTip.visible: hovered
@@ -195,7 +196,7 @@ Item {
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
                     display: AbstractButton.IconOnly
-                    focusPolicy: Qt.StrongFocus
+                    focusPolicy: Qt.TabFocus
 
                     ToolTip.text: root.actions.mute.text
                     ToolTip.visible: hovered
@@ -225,7 +226,7 @@ Item {
                     icon.width: root.buttonSize
                     icon.height: root.buttonSize
                     display: AbstractButton.IconOnly
-                    focusPolicy: Qt.StrongFocus
+                    focusPolicy: Qt.TabFocus
                     visible: !QtPotatoSettings.playlistToggleWithMouse
 
                     ToolTip.text: text
