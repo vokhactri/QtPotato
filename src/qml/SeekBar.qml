@@ -54,7 +54,7 @@ Slider {
     from: 0
     to: Math.max(root.mpv.duration, 0)
     enabled: root.mpv.fileLoaded && root.mpv.duration > 0
-    focusPolicy: Qt.StrongFocus
+    focusPolicy: Qt.TabFocus
 
     // Preserve the Slider's own arrow-key behavior when playback shortcuts exist.
     Keys.onShortcutOverride: event => {
