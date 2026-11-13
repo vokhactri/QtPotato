@@ -98,7 +98,12 @@ int pickAudio(const QList<Track> &tracks, const QStringList &preferredLanguages,
     return currentId;
 }
 
-int pickSubtitle(const QList<Track> &tracks, const QStringList &preferredLanguages, const QStringList &fallbackLanguages, int currentId, bool fallback)
+int pickSubtitle(const QList<Track> &tracks,
+                 const QStringList &preferredLanguages,
+                 const QStringList &fallbackLanguages,
+                 int currentId,
+                 bool fallback,
+                 int translationId)
 {
     for (const QString &language : preferredLanguages) {
         if (const int id = firstFull(tracks, [&](const Track &track) {
@@ -106,6 +111,9 @@ int pickSubtitle(const QList<Track> &tracks, const QStringList &preferredLanguag
             })) {
             return id;
         }
+    }
+    if (fallback && translationId > 0) {
+        return translationId;
     }
     if (currentId > 0 || !fallback) {
         return currentId;

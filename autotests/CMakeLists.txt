@@ -24,3 +24,8 @@ ecm_add_test(trackselectiontest.cpp
     TEST_NAME trackselectiontest
     LINK_LIBRARIES qtpotato_core Qt6::Test
 )
+
+ecm_add_test(translationstoretest.cpp
+    TEST_NAME translationstoretest
+    LINK_LIBRARIES qtpotato_core Qt6::Test
+)

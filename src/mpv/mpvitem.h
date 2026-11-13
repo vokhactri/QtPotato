@@ -98,7 +98,9 @@ public:
     QStringList loadedUserConfigFiles() const;
     QStringList skippedUserOptions() const;
 
-    Q_INVOKABLE void loadFile(const QUrl &url);
+    // \a translatedSubtitle is the file's saved translation (TranslationService). It is
+    // loaded with the file, named \a translatedTitle, and turned on (see TrackSelection).
+    Q_INVOKABLE void loadFile(const QUrl &url, const QString &translatedSubtitle = {}, const QString &translatedTitle = {});
     // Unloads the current file.
     Q_INVOKABLE void stop();
     Q_INVOKABLE void togglePause();
@@ -114,8 +116,10 @@ public:
     // already loaded.
     Q_INVOKABLE void showTranslatedSubtitleFile(const QUrl &url, const QString &title);
     // Id of the subtitle to translate: the shown one if it is text, else the best text
-    // subtitle. 0 when the file has no text subtitle.
+    // subtitle. Translations are skipped. 0 when the file has no text subtitle.
     Q_INVOKABLE int translationSourceId() const;
+    // True for a subtitle QtPotato translated, as opposed to one to translate from.
+    Q_INVOKABLE bool isTranslatedSubtitle(int id) const;
 
 Q_SIGNALS:
     void currentUrlChanged();
@@ -174,6 +178,11 @@ private:
     int m_chapter = -1;
     // File added by showTranslatedSubtitleFile() that should be shown once mpv lists it.
     QString m_pendingTranslatedPath;
+    // Translated subtitle files of the current file.
+    QStringList m_translatedPaths;
+    // Saved translation to load and turn on when the file opens, and its track title.
+    QString m_openingTranslatedPath;
+    QString m_openingTranslatedTitle;
     bool m_loadUserConfig = false;
     QStringList m_loadedUserConfigFiles;
     QStringList m_skippedUserOptions;
