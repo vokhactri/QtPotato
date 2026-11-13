@@ -15,10 +15,7 @@ jobs:
     steps:
       - name: Install dependencies
         run: |
-          pacman -Syu --noconfirm --needed git nodejs base-devel cmake ninja extra-cmake-modules \
-              qt6-base qt6-declarative qt6-svg qt6-wayland kirigami ki18n kcoreaddons kcrash kconfig \
-              mpvqt qcoro qtkeychain-qt6 ffmpeg plasma-integration qqc2-desktop-style breeze union \
-              curl jq file
+          pacman -Syu --noconfirm --needed git nodejs curl jq
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -29,10 +26,6 @@ jobs:
           mkdir -p dist
           git archive --format=tar --prefix="qtpotato-$version/" "$GITHUB_REF_NAME" \
               | gzip -n > "dist/qtpotato-$version.tar.gz"
-      - name: AppImage
-        run: |
-          LDAI_OUTPUT="$PWD/dist/QtPotato-${GITHUB_REF_NAME#v}-x86_64.AppImage" \
-              packaging/appimage/build-appimage.sh "$PWD/build-appimage"
       - name: Publish release
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
