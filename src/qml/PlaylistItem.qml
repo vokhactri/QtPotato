@@ -8,20 +8,23 @@ import QtQuick.Layouts
 import org.kde.ki18n
 import org.kde.kirigami as Kirigami
 
-// One row of the playlist: row number, playing icon and file name.
+// One compact row of the playlist: row number (or playing icon), short title, length and,
+// on hover or focus, a remove button.
 Item {
     id: root
 
     required property int index
     required property url url
     required property string name
+    required property string title
+    required property real duration
     required property bool isPlaying
     required property PlaylistModel playlist
     required property MpvItem mpv
     property real alpha: QtPotatoSettings.playlistOverlayVideo ? 0.6 : 1
 
     readonly property bool hovered: hoverHandler.hovered
-    readonly property real fontSize: Kirigami.Theme.defaultFont.pointSize
+    readonly property bool highlighted: root.isPlaying && !root.hovered
     activeFocusOnTab: true
 
     function activate() {
@@ -30,6 +33,18 @@ Item {
 
     function showContextMenu() {
         contextMenu.popup()
+    }
+
+    // "1:02:03" or "4:05".
+    function formatDuration(seconds: real): string {
+        if (seconds < 0) {
+            return ""
+        }
+        const total = Math.round(seconds)
+        const hours = Math.floor(total / 3600)
+        const minutes = Math.floor(total / 60) % 60
+        const secs = String(total % 60).padStart(2, "0")
+        return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${secs}` : `${minutes}:${secs}`
     }
 
     Keys.onReturnPressed: root.activate()
@@ -42,15 +57,8 @@ Item {
         }
     }
 
-    function labelColor(): color {
-        if (root.isPlaying && !root.hovered) {
-            return Kirigami.Theme.highlightedTextColor
-        }
-        return Kirigami.Theme.textColor
-    }
-
     implicitWidth: ListView.view.width
-    implicitHeight: fontSize * 3
+    implicitHeight: titleLabel.implicitHeight + Kirigami.Units.smallSpacing * 2
 
     HoverHandler {
         id: hoverHandler
@@ -71,7 +79,7 @@ Item {
         anchors.fill: parent
         Kirigami.Theme.colorSet: Kirigami.Theme.View
         color: {
-            if (root.isPlaying && !root.hovered) {
+            if (root.highlighted) {
                 return Qt.alpha(Kirigami.Theme.highlightColor, root.alpha)
             }
             if (root.hovered) {
@@ -85,67 +93,75 @@ Item {
 
         RowLayout {
             anchors.fill: parent
+            anchors.leftMargin: Kirigami.Units.largeSpacing
+            anchors.rightMargin: removeButton.visible ? Kirigami.Units.smallSpacing : Kirigami.Units.largeSpacing
             spacing: Kirigami.Units.largeSpacing
 
-            Label {
-                text: root.index + 1
-                color: root.labelColor()
-                visible: QtPotatoSettings.playlistShowRowNumber
-                font.pointSize: root.fontSize
-                font.features: { "tnum": 1 }
-                horizontalAlignment: Qt.AlignHCenter
-                Layout.leftMargin: Kirigami.Units.largeSpacing
-                Layout.preferredWidth: rowNumberMetrics.width
-            }
-
-            TextMetrics {
-                id: rowNumberMetrics
-                font.pointSize: root.fontSize
-                text: String(root.playlist.count).replace(/./g, "0")
-            }
-
-            Rectangle {
-                color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
-                visible: QtPotatoSettings.playlistShowRowNumber
-                Layout.preferredWidth: 1
+            // Same width on every row, so the titles line up.
+            Item {
                 Layout.fillHeight: true
-                Layout.topMargin: Kirigami.Units.smallSpacing
-                Layout.bottomMargin: Kirigami.Units.smallSpacing
-            }
+                Layout.preferredWidth: Math.max(QtPotatoSettings.playlistShowRowNumber ? rowNumberMetrics.width : 0,
+                                                Kirigami.Units.iconSizes.small)
 
-            Kirigami.Icon {
-                source: "media-playback-start"
-                color: root.labelColor()
-                visible: root.isPlaying
-                Layout.leftMargin: QtPotatoSettings.playlistShowRowNumber ? 0 : Kirigami.Units.largeSpacing
-                Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
-                Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                Label {
+                    anchors.centerIn: parent
+                    text: root.index + 1
+                    visible: QtPotatoSettings.playlistShowRowNumber && !root.isPlaying
+                    color: Kirigami.Theme.disabledTextColor
+                    font: Kirigami.Theme.smallFont
+                }
+
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    width: Kirigami.Units.iconSizes.small
+                    height: Kirigami.Units.iconSizes.small
+                    source: "media-playback-start"
+                    color: root.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+                    visible: root.isPlaying
+                }
+
+                TextMetrics {
+                    id: rowNumberMetrics
+                    font: Kirigami.Theme.smallFont
+                    text: String(root.playlist.count).replace(/./g, "0")
+                }
             }
 
             LabelWithTooltip {
-                text: root.name
-                toolTipText: root.url.toString().startsWith("file://") ? decodeURIComponent(root.url.toString().substring(7)) : root.url
-                color: root.labelColor()
+                id: titleLabel
+                text: root.title
+                toolTipText: root.name
+                alwaysShowToolTip: root.title !== root.name
+                color: root.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                 elide: Text.ElideRight
-                font.pointSize: root.fontSize
-                font.bold: root.isPlaying
+                maximumLineCount: 1
                 verticalAlignment: Qt.AlignVCenter
                 Layout.fillWidth: true
-                Layout.leftMargin: !QtPotatoSettings.playlistShowRowNumber && !root.isPlaying ? Kirigami.Units.largeSpacing : 0
-                Layout.rightMargin: Kirigami.Units.largeSpacing
             }
 
-            Button {
+            Label {
+                text: root.formatDuration(root.duration)
+                visible: text !== ""
+                color: root.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.disabledTextColor
+                font: Kirigami.Theme.smallFont
+            }
+
+            ToolButton {
+                id: removeButton
                 text: KI18n.i18nc("@action:button remove playlist item", "Remove")
                 icon.name: "list-remove"
+                icon.width: Kirigami.Units.iconSizes.small
+                icon.height: Kirigami.Units.iconSizes.small
                 display: AbstractButton.IconOnly
-                flat: true
+                focusPolicy: Qt.TabFocus
+                visible: root.hovered || root.activeFocus || activeFocus
+                padding: 0
                 Accessible.name: text
                 ToolTip.text: text
                 ToolTip.visible: hovered
                 ToolTip.delay: Kirigami.Units.toolTipDelay
-                Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.smallSpacing * 2
-                Layout.rightMargin: Kirigami.Units.smallSpacing
+                Layout.fillHeight: true
+                Layout.preferredWidth: height
                 onClicked: root.playlist.remove(root.index)
             }
         }

@@ -16,7 +16,7 @@ target_include_directories(glossarystoretest PRIVATE ../src/translate)
 
 ecm_add_test(playlistmodeltest.cpp ../src/playlist/playlistmodel.cpp
     TEST_NAME playlistmodeltest
-    LINK_LIBRARIES Qt6::Qml Qt6::Test
+    LINK_LIBRARIES qtpotato_core Qt6::Qml Qt6::Concurrent Qt6::Test
 )
 target_include_directories(playlistmodeltest PRIVATE ../src/playlist)
 
@@ -27,5 +27,10 @@ ecm_add_test(trackselectiontest.cpp
 
 ecm_add_test(translationstoretest.cpp
     TEST_NAME translationstoretest
+    LINK_LIBRARIES qtpotato_core Qt6::Test
+)
+
+ecm_add_test(mediainfotest.cpp
+    TEST_NAME mediainfotest
     LINK_LIBRARIES qtpotato_core Qt6::Test
 )
