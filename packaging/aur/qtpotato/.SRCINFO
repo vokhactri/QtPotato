@@ -23,6 +23,6 @@ pkgbase = qtpotato
 	optdepends = qqc2-desktop-style: Plasma look for the interface
 	optdepends = plasma-integration: Plasma file dialogs, colours and icons
 	source = https://git.trivk.dev/tri/QtPotato/releases/download/v0.1.0/qtpotato-0.1.0.tar.gz
-	sha256sums = SKIP
+	sha256sums = 8ac4cd95e04880411f16009478765f698c1ba84538c776e68a431033e10ae837
 
 pkgname = qtpotato

@@ -14,7 +14,7 @@ optdepends=('qqc2-desktop-style: Plasma look for the interface'
             'plasma-integration: Plasma file dialogs, colours and icons')
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
 # Filled in by update-pkgbuild.sh from the release's SHA256SUMS.
-sha256sums=('SKIP')
+sha256sums=('8ac4cd95e04880411f16009478765f698c1ba84538c776e68a431033e10ae837')
 
 build() {
   cmake -B build -S "$pkgname-$pkgver" -G Ninja \
