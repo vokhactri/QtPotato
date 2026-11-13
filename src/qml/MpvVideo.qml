@@ -34,6 +34,9 @@ MpvItem {
     Kirigami.Theme.inherit: false
 
     loadUserConfig: QtPotatoSettings.loadMpvConfig
+    preferredAudioLanguages: QtPotatoSettings.preferredAudioLanguages
+    preferredSubtitleLanguages: QtPotatoSettings.preferredSubtitleLanguages
+    autoSelectSubtitle: QtPotatoSettings.autoSelectSubtitle
 
     // Set once the saved volume is applied; mpv reports its default volume before that.
     property bool volumeRestored: false

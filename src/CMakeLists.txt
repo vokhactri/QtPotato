@@ -3,6 +3,8 @@
 add_library(qtpotato_core STATIC
     mpv/mpvuserconfig.cpp
     mpv/mpvuserconfig.h
+    mpv/trackselection.cpp
+    mpv/trackselection.h
     subtitles/subtitleparser.cpp
     subtitles/subtitleparser.h
     subtitles/subtitleextractor.cpp

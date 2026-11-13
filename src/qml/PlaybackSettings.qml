@@ -72,5 +72,25 @@ SettingsBasePage {
                 QtPotatoSettings.save()
             }
         }
+
+        RowLayout {
+            spacing: Kirigami.Units.smallSpacing
+            Kirigami.FormData.label: KI18n.i18nc("@label:textbox", "Preferred languages")
+            Kirigami.FormData.buddyFor: audioLanguagesField
+
+            TextField {
+                id: audioLanguagesField
+                text: QtPotatoSettings.preferredAudioLanguages.join(", ")
+                placeholderText: KI18n.i18nc("@info:placeholder language codes", "e.g. ja, en")
+                onEditingFinished: {
+                    QtPotatoSettings.preferredAudioLanguages = text.split(/[,;\s]+/).filter(Boolean)
+                    QtPotatoSettings.save()
+                }
+            }
+
+            ToolTipButton {
+                toolTipText: KI18n.i18nc("@info:tooltip", "Audio track turned on when a file opens, first match wins. Use language codes or English names, separated by commas. Leave empty to keep the file's default track.")
+            }
+        }
     }
 }

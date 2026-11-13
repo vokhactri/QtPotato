@@ -389,7 +389,7 @@ Item {
     }
 
     property Action translateSubtitle: Action {
-        enabled: root.shortcutsEnabled && root.hasFile && root.mpv.subtitleId > 0 && !root.translator.busy
+        enabled: root.shortcutsEnabled && root.hasFile && root.mpv.subtitleTracks.some(track => !track.bitmap) && !root.translator.busy
         text: KI18n.i18nc("@action", "Translate Subtitle into %1", QtPotatoSettings.targetLanguage)
         icon.name: "translate"
         shortcut: "Ctrl+T"

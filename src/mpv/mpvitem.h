@@ -51,6 +51,13 @@ class MpvItem : public MpvAbstractItem
     Q_PROPERTY(QStringList loadedUserConfigFiles READ loadedUserConfigFiles NOTIFY userConfigApplied)
     Q_PROPERTY(QStringList skippedUserOptions READ skippedUserOptions NOTIFY userConfigApplied)
 
+    // Tracks turned on when a file opens; see TrackSelection. Languages are ISO 639 codes
+    // or English names, in order of preference.
+    Q_PROPERTY(QStringList preferredAudioLanguages MEMBER m_preferredAudioLanguages NOTIFY trackPreferencesChanged)
+    Q_PROPERTY(QStringList preferredSubtitleLanguages MEMBER m_preferredSubtitleLanguages NOTIFY trackPreferencesChanged)
+    // Turn on a subtitle when mpv would open the file with none.
+    Q_PROPERTY(bool autoSelectSubtitle MEMBER m_autoSelectSubtitle NOTIFY trackPreferencesChanged)
+
 public:
     explicit MpvItem(QQuickItem *parent = nullptr);
     ~MpvItem() override = default;
@@ -106,6 +113,9 @@ public:
     // Makes \a url the only subtitle shown, adding it first (named \a title) unless it is
     // already loaded.
     Q_INVOKABLE void showTranslatedSubtitleFile(const QUrl &url, const QString &title);
+    // Id of the subtitle to translate: the shown one if it is text, else the best text
+    // subtitle. 0 when the file has no text subtitle.
+    Q_INVOKABLE int translationSourceId() const;
 
 Q_SIGNALS:
     void currentUrlChanged();
@@ -130,6 +140,7 @@ Q_SIGNALS:
     void loadUserConfigChanged();
     // mpv.conf was queued for loading; options set after this take precedence over it.
     void userConfigApplied();
+    void trackPreferencesChanged();
 
 private:
     void onPropertyChanged(const QString &property, const QVariant &value);
@@ -137,6 +148,7 @@ private:
     void updateTracks(const QVariantList &trackList);
     void applyUserConfig();
     void showOnlySubtitle(int id);
+    void selectInitialTracks();
 
     bool m_ready = false;
     QUrl m_pendingUrl;
@@ -165,4 +177,7 @@ private:
     bool m_loadUserConfig = false;
     QStringList m_loadedUserConfigFiles;
     QStringList m_skippedUserOptions;
+    QStringList m_preferredAudioLanguages;
+    QStringList m_preferredSubtitleLanguages;
+    bool m_autoSelectSubtitle = true;
 };

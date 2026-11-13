@@ -64,6 +64,18 @@
       <min>1</min>
       <max>600</max>
     </entry>
+    <entry name="PreferredAudioLanguages" type="StringList">
+      <label>Audio languages to turn on when a file opens, in order of preference (ISO 639 codes or English names); empty keeps mpv's choice</label>
+      <default></default>
+    </entry>
+    <entry name="PreferredSubtitleLanguages" type="StringList">
+      <label>Subtitle languages to turn on when a file opens, in order of preference (ISO 639 codes or English names)</label>
+      <default></default>
+    </entry>
+    <entry name="AutoSelectSubtitle" type="Bool">
+      <label>Turn on a subtitle when a file would open with none, preferring the audio language</label>
+      <default>true</default>
+    </entry>
   </group>
   <group name="Subtitles">
     <entry name="SubtitleFontSize" type="Int">

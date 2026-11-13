@@ -51,6 +51,11 @@ ApplicationWindow {
         if (track && translatedSubtitleUrls.includes(track.externalFilename) && lastTranslationTrack) {
             track = video.subtitleTracks.find(track => track.id === lastTranslationTrack.id)
         }
+        // No subtitle shown, or a picture-based one: translate the best text subtitle.
+        if (!track || track.bitmap) {
+            const sourceId = video.translationSourceId()
+            track = video.subtitleTracks.find(track => track.id === sourceId)
+        }
         if (track) {
             lastTranslationTrack = track
             lastTranslationVideo = video.currentUrl

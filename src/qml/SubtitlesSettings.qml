@@ -13,6 +13,49 @@ SettingsBasePage {
 
     Kirigami.FormLayout {
 
+        SettingsHeader {
+            text: KI18n.i18nc("@title", "Track Selection")
+            Layout.fillWidth: true
+        }
+
+        RowLayout {
+            spacing: Kirigami.Units.smallSpacing
+            Kirigami.FormData.label: KI18n.i18nc("@label:textbox", "Preferred languages")
+            Kirigami.FormData.buddyFor: subtitleLanguagesField
+
+            TextField {
+                id: subtitleLanguagesField
+                text: QtPotatoSettings.preferredSubtitleLanguages.join(", ")
+                placeholderText: KI18n.i18nc("@info:placeholder language codes", "e.g. vi, en")
+                onEditingFinished: {
+                    QtPotatoSettings.preferredSubtitleLanguages = text.split(/[,;\s]+/).filter(Boolean)
+                    QtPotatoSettings.save()
+                }
+            }
+
+            ToolTipButton {
+                toolTipText: KI18n.i18nc("@info:tooltip", "Subtitle turned on when a file opens, first match wins. Use language codes or English names, separated by commas. Subtitle files next to the video count too.")
+            }
+        }
+
+        CheckBox {
+            text: KI18n.i18nc("@option:check", "Turn on a subtitle when none matches")
+            checked: QtPotatoSettings.autoSelectSubtitle
+            onToggled: {
+                QtPotatoSettings.autoSelectSubtitle = checked
+                QtPotatoSettings.save()
+            }
+
+            ToolTip.text: KI18n.i18nc("@info:tooltip", "Many files have no default subtitle, so they open with subtitles off. Picks one in the system language instead, then English, then the audio language.")
+            ToolTip.visible: hovered
+            ToolTip.delay: Kirigami.Units.toolTipDelay
+        }
+
+        SettingsHeader {
+            text: KI18n.i18nc("@title", "Appearance")
+            Layout.fillWidth: true
+        }
+
         RowLayout {
             spacing: Kirigami.Units.smallSpacing
             Kirigami.FormData.label: KI18n.i18nc("@label:spinbox", "Font size")
