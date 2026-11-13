@@ -49,7 +49,8 @@ ApplicationWindow {
         return KI18n.i18nc("@item:inlistbox subtitle track, %1 is a language", "%1 (translated)", QtPotatoSettings.targetLanguage)
     }
 
-    function translateCurrentSubtitle() {
+    // The subtitle of the current video to translate, or undefined when it has no text one.
+    function translationSourceTrack() {
         let track = video.subtitleTracks.find(track => track.id === video.subtitleId)
         // Translate the original again, not the translation on screen.
         if (track && video.isTranslatedSubtitle(track.id)) {
@@ -60,6 +61,11 @@ ApplicationWindow {
             const sourceId = video.translationSourceId()
             track = video.subtitleTracks.find(track => track.id === sourceId)
         }
+        return track
+    }
+
+    function translateCurrentSubtitle() {
+        const track = translationSourceTrack()
         if (track) {
             lastTranslationTrack = track
             lastTranslationVideo = video.currentUrl
@@ -128,6 +134,14 @@ ApplicationWindow {
         onPlaylistToggleRequested: playlistPanel.toggle()
         onContextMenuRequested: contextMenu.popup()
         onTranslateRequested: appWindow.translateCurrentSubtitle()
+        onTranslatePlaylistRequested: {
+            const track = appWindow.translationSourceTrack()
+            if (track) {
+                appWindow.lastTranslationTrack = track
+                appWindow.lastTranslationVideo = video.currentUrl
+            }
+            translationService.translatePlaylist(playlistModel.urls(), track ?? {}, video.mediaTitle)
+        }
         onEditGlossaryRequested: {
             translationService.loadGlossary(video.currentUrl)
             glossaryDialog.open()
@@ -173,20 +187,28 @@ ApplicationWindow {
 
     TranslationService {
         id: translationService
+        currentVideo: video.currentUrl
         onTranslated: (subtitleUrl, fromCache) => {
             video.showTranslatedSubtitleFile(subtitleUrl, appWindow.translatedTrackTitle())
             osdItem.message(fromCache
                 ? KI18n.i18nc("@info:osd", "Loaded the saved translation")
                 : KI18n.i18nc("@info:osd", "Translation ready"))
         }
+        onPlaylistTranslated: (translatedCount, alreadyTranslatedCount, problemCount) => {
+            // Skipped episodes are listed in the error message.
+            if (translatedCount > 0) {
+                osdItem.message(KI18n.i18ncp("@info:osd", "Translated %1 episode", "Translated %1 episodes", translatedCount))
+            } else if (problemCount === 0) {
+                osdItem.message(KI18n.i18nc("@info:osd", "Every episode is already translated"))
+            }
+        }
     }
 
     MpvVideo {
         id: video
 
+        // TranslationService follows the video itself (currentVideo).
         onCurrentUrlChanged: {
-            translationService.cancel()
-            translationService.forgetTranslation()
             appWindow.lastTranslationTrack = null
             appWindow.lastTranslationVideo = ""
             glossaryDialog.close()
@@ -246,6 +268,7 @@ ApplicationWindow {
         playlist: playlistModel
         mpv: video
         mainWindowWidth: appWindow.width
+        translateAction: appActions.translatePlaylist
         fullscreen: appWindow.isFullScreen
         height: video.height
         onAddFilesRequested: addToPlaylistDialog.open()

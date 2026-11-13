@@ -17,6 +17,8 @@ Page {
     required property PlaylistModel playlist
     required property MpvItem mpv
     required property int mainWindowWidth
+    // Translates the subtitles of every entry.
+    required property Action translateAction
     property bool fullscreen: false
 
     readonly property int edge: QtPotatoSettings.playlistPosition === "left" ? Qt.LeftEdge : Qt.RightEdge
@@ -65,6 +67,18 @@ Page {
                 icon.height: root.buttonSize
                 focusPolicy: Qt.TabFocus
                 onClicked: root.addFilesRequested()
+            }
+
+            ToolButton {
+                action: root.translateAction
+                icon.width: root.buttonSize
+                icon.height: root.buttonSize
+                display: AbstractButton.IconOnly
+                focusPolicy: Qt.TabFocus
+
+                ToolTip.text: text
+                ToolTip.visible: hovered
+                ToolTip.delay: Kirigami.Units.toolTipDelay
             }
 
             ToolButton {

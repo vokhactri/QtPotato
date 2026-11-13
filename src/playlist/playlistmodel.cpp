@@ -278,6 +278,11 @@ QUrl PlaylistModel::urlAt(int index) const
     return m_urls.value(index);
 }
 
+QList<QUrl> PlaylistModel::urls() const
+{
+    return m_urls;
+}
+
 void PlaylistModel::setPlayingIndex(int index)
 {
     if (index == m_playingIndex) {

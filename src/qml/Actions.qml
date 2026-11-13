@@ -38,6 +38,7 @@ Item {
     signal headerToggleRequested()
     signal contextMenuRequested()
     signal translateRequested()
+    signal translatePlaylistRequested()
     signal editGlossaryRequested()
 
     function seekBy(seconds: real) {
@@ -394,6 +395,13 @@ Item {
         icon.name: "translate"
         shortcut: "Ctrl+T"
         onTriggered: root.translateRequested()
+    }
+
+    property Action translatePlaylist: Action {
+        enabled: root.shortcutsEnabled && root.playlist.count > 1 && !root.translator.busy
+        text: KI18n.i18nc("@action", "Translate Whole Playlist into %1", QtPotatoSettings.targetLanguage)
+        icon.name: "translate"
+        onTriggered: root.translatePlaylistRequested()
     }
 
     property Action editGlossary: Action {
