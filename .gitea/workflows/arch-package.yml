@@ -10,6 +10,10 @@ on:
       tag:
         description: Release tag to package, e.g. v0.1.0
         required: true
+      publish:
+        description: Upload the package to the registry
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -18,18 +22,28 @@ jobs:
   package:
     # Arch Linux only ships x86_64 images, so pick an amd64 runner.
     runs-on: amd64
-    container: archlinux:latest
+    # The CI image already has the build dependencies, so the upgrade below only fetches
+    # what changed since its weekly rebuild instead of about 430 MB.
+    container: git.trivk.dev/tri/qtpotato-ci:latest
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - name: Install dependencies
-        run: |
-          pacman -Syu --noconfirm --needed git nodejs base-devel cmake ninja extra-cmake-modules \
-              qt6-base qt6-declarative kirigami ki18n kcoreaddons kcrash kconfig \
-              mpvqt qcoro qtkeychain-qt6 ffmpeg hicolor-icon-theme
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag || github.ref }}
+      - name: Install dependencies
+        # Upgrade to current Arch so the package links against what users have. The image
+        # brings its own mirrorlist (.gitea/ci-image/mirrorlist). Retry, since a mirror can
+        # still stall after pacman has tried every server.
+        run: |
+          for attempt in 1 2 3; do
+              pacman -Syu --noconfirm --needed git nodejs base-devel cmake ninja extra-cmake-modules \
+                  qt6-base qt6-declarative kirigami ki18n kcoreaddons kcrash kconfig \
+                  mpvqt qcoro qtkeychain-qt6 ffmpeg hicolor-icon-theme && exit 0
+              echo "pacman failed (attempt $attempt), retrying"
+              sleep 30
+          done
+          exit 1
       - name: Build
         run: |
           version="${TAG#v}"
@@ -47,6 +61,7 @@ jobs:
           chown -R builder "$dir"
           su builder -c "cd $dir && makepkg --noconfirm"
       - name: Publish
+        if: github.event_name == 'push' || inputs.publish
         env:
           # The package registry rejects the job token, so this is a personal access token
           # with the write:package scope.
