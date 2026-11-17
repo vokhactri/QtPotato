@@ -66,8 +66,16 @@ jobs:
           # The package registry rejects the job token, so this is a personal access token
           # with the write:package scope.
           TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+        # A rerun for a tag that is already published gets 409. The registry keeps the
+        # first upload, so treat that as done instead of failing the run.
         run: |
           for f in /tmp/pkg/qtpotato-[0-9]*.pkg.tar.zst; do
-              curl -fsS -X PUT -H "Authorization: token $TOKEN" --upload-file "$f" \
-                  "$GITHUB_SERVER_URL/api/packages/${GITHUB_REPOSITORY%%/*}/arch/qtpotato"
+              code="$(curl -sS -o /tmp/publish.out -w '%{http_code}' -X PUT \
+                  -H "Authorization: token $TOKEN" --upload-file "$f" \
+                  "$GITHUB_SERVER_URL/api/packages/${GITHUB_REPOSITORY%%/*}/arch/qtpotato")"
+              case "$code" in
+                  2??) echo "Published $(basename "$f")" ;;
+                  409) echo "::notice::$(basename "$f") is already in the registry, skipping" ;;
+                  *) echo "Upload of $(basename "$f") failed with HTTP $code"; cat /tmp/publish.out; exit 1 ;;
+              esac
           done
