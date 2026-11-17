@@ -145,7 +145,7 @@ MpvItem::MpvItem(QQuickItem *parent)
         // Before the first file, so its options apply from the start.
         applyUserConfig();
         if (m_pendingUrl.isValid()) {
-            loadFile(std::exchange(m_pendingUrl, {}), QString(m_openingTranslatedPath), QString(m_openingTranslatedTitle));
+            loadFile(std::exchange(m_pendingUrl, {}), QString(m_openingTranslatedPath), QString(m_openingTranslatedTitle), m_pendingStart);
         }
     });
 }
@@ -189,7 +189,7 @@ bool MpvItem::isFileLoaded() const
     return m_fileLoaded;
 }
 
-void MpvItem::loadFile(const QUrl &url, const QString &translatedSubtitle, const QString &translatedTitle)
+void MpvItem::loadFile(const QUrl &url, const QString &translatedSubtitle, const QString &translatedTitle, double start)
 {
     if (!url.isValid()) {
         return;
@@ -206,10 +206,16 @@ void MpvItem::loadFile(const QUrl &url, const QString &translatedSubtitle, const
 
     if (!m_ready) {
         m_pendingUrl = url;
+        m_pendingStart = start;
         return;
     }
 
-    commandAsync(QStringList{QStringLiteral("loadfile"), localPathOrUrl(url)});
+    QStringList command{QStringLiteral("loadfile"), localPathOrUrl(url)};
+    if (start > 0) {
+        // The start option applies to this file only (-1 is the unused playlist index).
+        command << QStringLiteral("replace") << QStringLiteral("-1") << QStringLiteral("start=%1").arg(QString::number(start));
+    }
+    commandAsync(command);
     setPropertyAsync(QStringLiteral("pause"), false);
     // sub-delay is global in mpv; start every file in sync.
     setSubtitleDelay(0.0);

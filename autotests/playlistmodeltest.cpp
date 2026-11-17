@@ -3,6 +3,8 @@
 
 #include "playlistmodel.h"
 
+#include <KSharedConfig>
+
 #include <QFile>
 #include <QProcess>
 #include <QSignalSpy>
@@ -37,6 +39,13 @@ private Q_SLOTS:
     {
         // The C locale's collation is case-sensitive, so the sort order would depend on $LANG.
         QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedStates));
+        // Keep the saved session out of the user's state file.
+        QStandardPaths::setTestModeEnabled(true);
+    }
+
+    void init()
+    {
+        KSharedConfig::openStateConfig()->deleteGroup(u"LastSession"_s);
     }
 
     void sortsEpisodesNaturallyAndSkipsOtherFiles()
@@ -73,6 +82,117 @@ private Q_SLOTS:
 
         model.openFile(second, false);
         QCOMPARE(names(model), (QStringList{u"Ep 2.mkv"_s}));
+    }
+
+    void openFolderPlaysTheFirstVideoAndRemembersTheFolder()
+    {
+        QTemporaryDir dir;
+        touch(dir, u"Ep 2.mkv"_s);
+        touch(dir, u"Ep 1.mkv"_s);
+        touch(dir, u"notes.txt"_s);
+
+        PlaylistModel model;
+        QSignalSpy played(&model, &PlaylistModel::playRequested);
+        // A trailing slash names the same folder.
+        QVERIFY(model.openFolder(QUrl::fromLocalFile(dir.path() + u'/')));
+        QCOMPARE(names(model), (QStringList{u"Ep 1.mkv"_s, u"Ep 2.mkv"_s}));
+        QCOMPARE(model.folder(), QUrl::fromLocalFile(dir.path()));
+        QCOMPARE(played.count(), 1);
+        QCOMPARE(played.first().first().toUrl().fileName(), u"Ep 1.mkv"_s);
+
+        // A folder given to openFile opens the same way, even without siblings.
+        model.clear();
+        QCOMPARE(model.folder(), QUrl());
+        model.openFile(QUrl::fromLocalFile(dir.path()), false);
+        QCOMPARE(model.folder(), QUrl::fromLocalFile(dir.path()));
+        QCOMPARE(model.count(), 2);
+
+        model.openFile(QUrl::fromLocalFile(dir.filePath(u"Ep 2.mkv"_s)), true);
+        QCOMPARE(model.folder(), QUrl());
+
+        QTemporaryDir empty;
+        QVERIFY(!model.openFolder(QUrl::fromLocalFile(empty.path())));
+        QCOMPARE(model.count(), 2);
+    }
+
+    void restoresAFolderAtTheVideoAndPosition()
+    {
+        QTemporaryDir dir;
+        for (const QString &name : {u"Ep 1.mkv"_s, u"Ep 2.mkv"_s, u"Ep 3.mkv"_s}) {
+            touch(dir, name);
+        }
+        {
+            PlaylistModel model;
+            model.openFolder(QUrl::fromLocalFile(dir.path()));
+            model.play(1);
+            model.saveSession(42.5, 1500);
+        }
+        touch(dir, u"Ep 0.mkv"_s);
+
+        PlaylistModel model;
+        QSignalSpy played(&model, &PlaylistModel::playRequested);
+        QVERIFY(model.restoreSession(true));
+        QCOMPARE(model.folder(), QUrl::fromLocalFile(dir.path()));
+        // The folder is read again.
+        QCOMPARE(names(model), (QStringList{u"Ep 0.mkv"_s, u"Ep 1.mkv"_s, u"Ep 2.mkv"_s, u"Ep 3.mkv"_s}));
+        QCOMPARE(model.playingIndex(), 2);
+        QCOMPARE(played.count(), 1);
+        QCOMPARE(played.first().at(0).toUrl().fileName(), u"Ep 2.mkv"_s);
+        QCOMPARE(played.first().at(1).toDouble(), 42.5);
+
+        // The video is gone: start the folder from the top.
+        QVERIFY(QFile::remove(dir.filePath(u"Ep 2.mkv"_s)));
+        played.clear();
+        QVERIFY(model.restoreSession(true));
+        QCOMPARE(played.first().at(0).toUrl().fileName(), u"Ep 0.mkv"_s);
+        QCOMPARE(played.first().at(1).toDouble(), 0.0);
+    }
+
+    void closingDuringTheCreditsResumesAtTheNextEpisode()
+    {
+        QTemporaryDir dir;
+        touch(dir, u"Ep 1.mkv"_s);
+        touch(dir, u"Ep 2.mkv"_s);
+
+        PlaylistModel model;
+        QSignalSpy played(&model, &PlaylistModel::playRequested);
+        model.openFolder(QUrl::fromLocalFile(dir.path()));
+        model.saveSession(1450, 1500);
+        played.clear();
+        QVERIFY(model.restoreSession(true));
+        QCOMPARE(played.first().at(0).toUrl().fileName(), u"Ep 2.mkv"_s);
+        QCOMPARE(played.first().at(1).toDouble(), 0.0);
+
+        // A single file starts over.
+        model.openFile(QUrl::fromLocalFile(dir.filePath(u"Ep 1.mkv"_s)), true);
+        model.saveSession(1450, 1500);
+        played.clear();
+        QVERIFY(model.restoreSession(true));
+        QCOMPARE(played.first().at(0).toUrl().fileName(), u"Ep 1.mkv"_s);
+        QCOMPARE(played.first().at(1).toDouble(), 0.0);
+    }
+
+    void restoresASingleFileWithItsSiblings()
+    {
+        QTemporaryDir dir;
+        touch(dir, u"Ep 1.mkv"_s);
+        touch(dir, u"Ep 2.mkv"_s);
+        const QUrl second = QUrl::fromLocalFile(dir.filePath(u"Ep 2.mkv"_s));
+
+        PlaylistModel model;
+        QVERIFY(!model.restoreSession(true));
+        model.openFile(second, false);
+        model.saveSession(10, 1500);
+
+        QSignalSpy played(&model, &PlaylistModel::playRequested);
+        QVERIFY(model.restoreSession(true));
+        QCOMPARE(model.folder(), QUrl());
+        QCOMPARE(model.count(), 2);
+        QCOMPARE(played.first().at(0).toUrl(), second);
+        QCOMPARE(played.first().at(1).toDouble(), 10.0);
+
+        QVERIFY(QFile::remove(second.toLocalFile()));
+        QVERIFY(!model.restoreSession(true));
     }
 
     void nextAndPreviousStopAtTheEndsUnlessWrapping()

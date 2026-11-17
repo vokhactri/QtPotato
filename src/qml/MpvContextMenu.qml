@@ -25,6 +25,7 @@ AppMenu {
     }
     MenuSeparator {}
     AppMenuItem { action: root.actions.openFile }
+    AppMenuItem { action: root.actions.openFolder }
     AppMenuItem { action: root.actions.openUrl }
     MenuSeparator {}
     SubtitleTracksMenu {

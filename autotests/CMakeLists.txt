@@ -16,7 +16,7 @@ target_include_directories(glossarystoretest PRIVATE ../src/translate)
 
 ecm_add_test(playlistmodeltest.cpp ../src/playlist/playlistmodel.cpp
     TEST_NAME playlistmodeltest
-    LINK_LIBRARIES qtpotato_core Qt6::Qml Qt6::Concurrent Qt6::Test
+    LINK_LIBRARIES qtpotato_core Qt6::Qml Qt6::Concurrent Qt6::Test KF6::ConfigCore
 )
 target_include_directories(playlistmodeltest PRIVATE ../src/playlist)
 

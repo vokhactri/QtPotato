@@ -29,6 +29,19 @@ ApplicationWindow {
         playlistModel.openFile(url, QtPotatoSettings.playlistLoadSiblings)
     }
 
+    function openFolder(url: url) {
+        if (!playlistModel.openFolder(url)) {
+            osdItem.message(KI18n.i18nc("@info:osd", "No videos in this folder"))
+        }
+    }
+
+    function saveSession() {
+        // Before the file loads, the position is still the previous file's.
+        if (video.fileLoaded) {
+            playlistModel.saveSession(video.position, video.duration)
+        }
+    }
+
     function toggleFullScreen() {
         if (isFullScreen) {
             exitFullScreen()
@@ -93,6 +106,16 @@ ApplicationWindow {
     Component.onCompleted: {
         if (initialUrl.toString().length > 0) {
             openFile(initialUrl)
+        } else if (QtPotatoSettings.resumeLastSession) {
+            playlistModel.restoreSession(QtPotatoSettings.playlistLoadSiblings)
+        }
+    }
+
+    // Also reached through Quit, which does not close the window.
+    Connections {
+        target: Qt.application
+        function onAboutToQuit() {
+            appWindow.saveSession()
         }
     }
 
@@ -122,9 +145,10 @@ ApplicationWindow {
         translator: translationService
         osd: osdItem
         fullscreen: appWindow.isFullScreen
-        shortcutsEnabled: !fileDialog.visible && !subtitleDialog.visible && !addToPlaylistDialog.visible && !openUrlPopup.visible
+        shortcutsEnabled: !fileDialog.visible && !folderDialog.visible && !subtitleDialog.visible && !addToPlaylistDialog.visible && !openUrlPopup.visible
 
         onOpenFileRequested: fileDialog.open()
+        onOpenFolderRequested: folderDialog.open()
         onFileOpenRequested: url => appWindow.openFile(url)
         onOpenUrlRequested: openUrlPopup.open()
         onAddSubtitleRequested: subtitleDialog.open()
@@ -158,10 +182,12 @@ ApplicationWindow {
 
     PlaylistModel {
         id: playlistModel
-        onPlayRequested: url => {
+        onPlayRequested: (url, start) => {
             // A translation made earlier is loaded and turned on with the file.
-            video.loadFile(url, translationService.savedTranslation(url), appWindow.translatedTrackTitle())
-            RecentFilesModel.add(url)
+            video.loadFile(url, translationService.savedTranslation(url), appWindow.translatedTrackTitle(), start)
+            // A folder is listed once, not once per episode.
+            RecentFilesModel.add(playlistModel.folder.toString().length > 0 ? playlistModel.folder : url)
+            playlistModel.saveSession(start, 0)
         }
     }
 
@@ -208,6 +234,12 @@ ApplicationWindow {
         id: video
 
         // TranslationService follows the video itself (currentVideo).
+        onPausedChanged: {
+            if (paused) {
+                appWindow.saveSession()
+            }
+        }
+
         onCurrentUrlChanged: {
             appWindow.lastTranslationTrack = null
             appWindow.lastTranslationVideo = ""
@@ -336,6 +368,17 @@ ApplicationWindow {
         ]
         onAccepted: {
             appWindow.openFile(selectedFile)
+            QtPotatoSettings.fileDialogLastLocation = currentFolder
+            QtPotatoSettings.save()
+        }
+    }
+
+    FolderDialog {
+        id: folderDialog
+        title: KI18n.i18nc("@title:window", "Open Folder")
+        currentFolder: QtPotatoSettings.fileDialogLastLocation
+        onAccepted: {
+            appWindow.openFolder(selectedFolder)
             QtPotatoSettings.fileDialogLastLocation = currentFolder
             QtPotatoSettings.save()
         }

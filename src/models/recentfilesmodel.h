@@ -8,7 +8,7 @@
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
 
-// Recently opened files, newest first, kept in the application's state file.
+// Recently opened files and folders, newest first, kept in the application's state file.
 class RecentFilesModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -24,6 +24,8 @@ public:
         UrlRole = Qt::UserRole + 1,
         NameRole,
         PathRole,
+        // A folder, file type or stream icon.
+        IconNameRole,
     };
     Q_ENUM(Roles)
 

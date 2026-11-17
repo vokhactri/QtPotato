@@ -82,6 +82,22 @@ SettingsBasePage {
             }
         }
 
+        RowLayout {
+            spacing: Kirigami.Units.smallSpacing
+            Switch {
+                text: KI18n.i18nc("@option:check", "Continue where you left off")
+                checked: QtPotatoSettings.resumeLastSession
+                onClicked: {
+                    QtPotatoSettings.resumeLastSession = checked
+                    QtPotatoSettings.save()
+                }
+            }
+
+            ToolTipButton {
+                toolTipText: KI18n.i18nc("@info:tooltip", "At startup, reopen the last video, or the last folder at the video that was playing, from where it stopped.")
+            }
+        }
+
         SettingsHeader {
             text: KI18n.i18nc("@title", "mpv")
             Layout.fillWidth: true

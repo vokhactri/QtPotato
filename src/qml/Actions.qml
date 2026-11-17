@@ -26,7 +26,8 @@ Item {
     readonly property bool deinterlacingEnabled: mpv.deinterlace
 
     signal openFileRequested()
-    // Open a known file, such as one from Recent Files.
+    signal openFolderRequested()
+    // Open a known file or folder, such as one from Open Recent.
     signal fileOpenRequested(url: url)
     signal openUrlRequested()
     signal addSubtitleRequested()
@@ -82,6 +83,13 @@ Item {
         icon.name: "folder-videos"
         shortcut: StandardKey.Open
         onTriggered: root.openFileRequested()
+    }
+
+    property Action openFolder: Action {
+        enabled: root.shortcutsEnabled
+        text: KI18n.i18nc("@action", "Open Folder…")
+        icon.name: "folder-open"
+        onTriggered: root.openFolderRequested()
     }
 
     property Action openUrl: Action {

@@ -17,18 +17,19 @@ AppMenu {
     title: KI18n.i18nc("@title:menu", "&File")
 
     AppMenuItem { action: root.actions.openFile }
+    AppMenuItem { action: root.actions.openFolder }
     AppMenuItem { action: root.actions.openUrl }
     RecentFilesMenu { actions: root.actions }
     Instantiator {
         model: root.includeQuit ? 1 : 0
         delegate: MenuSeparator {}
-        onObjectAdded: (index, object) => root.insertItem(3, object)
+        onObjectAdded: (index, object) => root.insertItem(4, object)
         onObjectRemoved: (index, object) => root.removeItem(object)
     }
     Instantiator {
         model: root.includeQuit ? 1 : 0
         delegate: AppMenuItem { action: root.actions.quit }
-        onObjectAdded: (index, object) => root.insertItem(4, object)
+        onObjectAdded: (index, object) => root.insertItem(5, object)
         onObjectRemoved: (index, object) => root.removeItem(object)
     }
 }

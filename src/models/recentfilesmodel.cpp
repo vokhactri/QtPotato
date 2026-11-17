@@ -6,6 +6,9 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 
+#include <QFileInfo>
+#include <QMimeDatabase>
+
 #include <algorithm>
 
 using namespace Qt::Literals::StringLiterals;
@@ -49,6 +52,16 @@ QVariant RecentFilesModel::data(const QModelIndex &index, int role) const
         return url.isLocalFile() ? url.fileName() : url.toDisplayString();
     case PathRole:
         return url.isLocalFile() ? url.toLocalFile() : url.toDisplayString();
+    case IconNameRole: {
+        if (!url.isLocalFile()) {
+            return u"internet-services"_s;
+        }
+        if (QFileInfo(url.toLocalFile()).isDir()) {
+            return u"folder"_s;
+        }
+        static const QMimeDatabase mimeDatabase;
+        return mimeDatabase.mimeTypeForFile(url.toLocalFile(), QMimeDatabase::MatchExtension).iconName();
+    }
     }
     return {};
 }
@@ -59,6 +72,7 @@ QHash<int, QByteArray> RecentFilesModel::roleNames() const
         {UrlRole, "url"},
         {NameRole, "name"},
         {PathRole, "path"},
+        {IconNameRole, "iconName"},
     };
 }
 

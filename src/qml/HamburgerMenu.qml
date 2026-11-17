@@ -37,6 +37,7 @@ ToolButton {
         dim: false
 
         AppMenuItem { action: root.actions.openFile }
+        AppMenuItem { action: root.actions.openFolder }
         AppMenuItem { action: root.actions.openUrl }
         RecentFilesMenu { actions: root.actions }
         SubtitleTracksMenu {

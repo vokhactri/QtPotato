@@ -72,7 +72,7 @@ MpvItem {
         visible: !root.fileLoaded && !dropArea.containsDrag
         icon.name: "video-symbolic"
         text: KI18n.i18nc("@info:placeholder", "No video open")
-        explanation: KI18n.i18nc("@info:placeholder", "Open a file or drop one here")
+        explanation: KI18n.i18nc("@info:placeholder", "Open a file or folder, or drop one here")
     }
 
     Timer {

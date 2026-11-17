@@ -5,6 +5,9 @@
 
 #include "mediainfo.h"
 
+#include <KConfigGroup>
+#include <KSharedConfig>
+
 #include <QCollator>
 #include <QDir>
 #include <QFileInfo>
@@ -14,6 +17,17 @@
 #include <algorithm>
 
 using namespace Qt::Literals::StringLiterals;
+
+namespace
+{
+KConfigGroup sessionGroup()
+{
+    return KSharedConfig::openStateConfig()->group(u"LastSession"_s);
+}
+
+// Closing within this share of the end counts as having watched the whole file.
+constexpr double WatchedRatio = 0.95;
+}
 
 PlaylistModel::PlaylistModel(QObject *parent)
     : QAbstractListModel(parent)
@@ -75,6 +89,11 @@ int PlaylistModel::playingIndex() const
     return m_playingIndex;
 }
 
+QUrl PlaylistModel::folder() const
+{
+    return m_folder;
+}
+
 bool PlaylistModel::isMediaFile(const QString &fileName)
 {
     static const QMimeDatabase mimeDatabase;
@@ -120,16 +139,23 @@ QList<QUrl> PlaylistModel::expand(const QList<QUrl> &urls) const
 
 void PlaylistModel::openFile(const QUrl &url, bool loadSiblings)
 {
+    openFile(url, loadSiblings, 0);
+}
+
+void PlaylistModel::openFile(const QUrl &url, bool loadSiblings, double start)
+{
     if (!url.isValid()) {
+        return;
+    }
+    if (url.isLocalFile() && QFileInfo(url.toLocalFile()).isDir()) {
+        openFolder(url);
         return;
     }
 
     QList<QUrl> urls{url};
     if (loadSiblings && url.isLocalFile()) {
         const QFileInfo file(url.toLocalFile());
-        if (file.isDir()) {
-            urls = mediaFilesIn(file.absoluteFilePath());
-        } else if (isMediaFile(file.fileName())) {
+        if (isMediaFile(file.fileName())) {
             urls = mediaFilesIn(file.absolutePath());
             // Files whose type is not recognized (or that vanished) still play.
             if (!urls.contains(url)) {
@@ -138,13 +164,23 @@ void PlaylistModel::openFile(const QUrl &url, bool loadSiblings)
         }
     }
 
-    beginResetModel();
-    m_urls = urls;
-    m_playingIndex = -1;
-    endResetModel();
-    Q_EMIT countChanged();
-    probeDurations(m_urls);
-    play(std::max<int>(0, int(m_urls.indexOf(url))));
+    reset(urls, {});
+    play(std::max<int>(0, int(m_urls.indexOf(url))), start);
+}
+
+bool PlaylistModel::openFolder(const QUrl &folder)
+{
+    if (!folder.isLocalFile()) {
+        return false;
+    }
+    const QString path = QDir::cleanPath(QFileInfo(folder.toLocalFile()).absoluteFilePath());
+    const QList<QUrl> urls = mediaFilesIn(path);
+    if (urls.isEmpty()) {
+        return false;
+    }
+    reset(urls, QUrl::fromLocalFile(path));
+    play(0);
+    return true;
 }
 
 void PlaylistModel::append(const QList<QUrl> &urls)
@@ -166,22 +202,33 @@ void PlaylistModel::replace(const QList<QUrl> &urls)
     if (files.isEmpty()) {
         return;
     }
-    beginResetModel();
-    m_urls = files;
-    m_playingIndex = -1;
-    endResetModel();
-    Q_EMIT countChanged();
-    probeDurations(m_urls);
+    reset(files, {});
     play(0);
 }
 
+void PlaylistModel::reset(const QList<QUrl> &urls, const QUrl &folder)
+{
+    beginResetModel();
+    m_urls = urls;
+    m_playingIndex = -1;
+    endResetModel();
+    Q_EMIT countChanged();
+    setFolder(folder);
+    probeDurations(m_urls);
+}
+
 void PlaylistModel::play(int index)
+{
+    play(index, 0);
+}
+
+void PlaylistModel::play(int index, double start)
 {
     if (index < 0 || index >= m_urls.size()) {
         return;
     }
     setPlayingIndex(index);
-    Q_EMIT playRequested(m_urls.at(index));
+    Q_EMIT playRequested(m_urls.at(index), start);
 }
 
 bool PlaylistModel::playNext(bool wrap)
@@ -271,6 +318,7 @@ void PlaylistModel::clear()
     endResetModel();
     Q_EMIT countChanged();
     Q_EMIT playingIndexChanged();
+    setFolder({});
 }
 
 QUrl PlaylistModel::urlAt(int index) const
@@ -297,6 +345,65 @@ void PlaylistModel::setPlayingIndex(int index)
         Q_EMIT dataChanged(this->index(index), this->index(index), {IsPlayingRole});
     }
     Q_EMIT playingIndexChanged();
+}
+
+void PlaylistModel::setFolder(const QUrl &folder)
+{
+    if (folder == m_folder) {
+        return;
+    }
+    m_folder = folder;
+    Q_EMIT folderChanged();
+}
+
+void PlaylistModel::saveSession(double position, double duration) const
+{
+    if (m_playingIndex < 0) {
+        return;
+    }
+    int index = m_playingIndex;
+    // Closed during the credits: start the next episode, or this file again, next time.
+    if (duration > 0 && position >= duration * WatchedRatio) {
+        position = 0;
+        if (m_folder.isValid() && index + 1 < m_urls.size()) {
+            ++index;
+        }
+    }
+    KConfigGroup group = sessionGroup();
+    group.writeEntry(u"Folder"_s, m_folder.toString());
+    group.writeEntry(u"Url"_s, m_urls.at(index).toString());
+    group.writeEntry(u"Position"_s, position);
+    group.sync();
+}
+
+bool PlaylistModel::restoreSession(bool loadSiblings)
+{
+    const KConfigGroup group = sessionGroup();
+    const QUrl folder(group.readEntry(u"Folder"_s, QString()));
+    const QUrl url(group.readEntry(u"Url"_s, QString()));
+    double position = group.readEntry(u"Position"_s, 0.0);
+
+    if (folder.isLocalFile()) {
+        // Read again, so files added or removed since then show up.
+        const QList<QUrl> urls = mediaFilesIn(folder.toLocalFile());
+        if (urls.isEmpty()) {
+            return false;
+        }
+        int index = int(urls.indexOf(url));
+        if (index < 0) {
+            index = 0;
+            position = 0;
+        }
+        reset(urls, folder);
+        play(index, position);
+        return true;
+    }
+
+    if (!url.isValid() || (url.isLocalFile() && !QFileInfo::exists(url.toLocalFile()))) {
+        return false;
+    }
+    openFile(url, loadSiblings, position);
+    return true;
 }
 
 void PlaylistModel::probeDurations(const QList<QUrl> &urls)

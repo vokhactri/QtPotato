@@ -20,6 +20,8 @@ class PlaylistModel : public QAbstractListModel
     Q_PROPERTY(int count READ count NOTIFY countChanged)
     // -1 when nothing from the list is playing.
     Q_PROPERTY(int playingIndex READ playingIndex NOTIFY playingIndexChanged)
+    // The folder the list was opened from with openFolder(), or empty.
+    Q_PROPERTY(QUrl folder READ folder NOTIFY folderChanged)
 
 public:
     enum Roles {
@@ -42,10 +44,14 @@ public:
 
     int count() const;
     int playingIndex() const;
+    QUrl folder() const;
 
     // Replaces the list with \a url, plus the other media files in its folder when
-    // \a loadSiblings is set, and plays \a url.
+    // \a loadSiblings is set, and plays \a url. A folder opens with openFolder().
     Q_INVOKABLE void openFile(const QUrl &url, bool loadSiblings);
+    // Replaces the list with the media files in \a folder and plays the first one.
+    // Returns false, leaving the list alone, when the folder has none.
+    Q_INVOKABLE bool openFolder(const QUrl &folder);
     // Adds files, and the media files inside folders, to the end of the list.
     Q_INVOKABLE void append(const QList<QUrl> &urls);
     // Replaces the list with \a urls (folders expanded) and plays the first one.
@@ -66,18 +72,32 @@ public:
     static QList<QUrl> mediaFilesIn(const QString &folder);
     static bool isMediaFile(const QString &fileName);
 
+    // Remembers the playing entry, how far it played (\a position of \a duration
+    // seconds) and the folder it came from, for restoreSession() at the next start.
+    Q_INVOKABLE void saveSession(double position, double duration) const;
+    // Opens what saveSession() remembered, as a folder or as a file (see openFile()),
+    // and plays it from where it stopped. Returns false when nothing was saved or it is gone.
+    Q_INVOKABLE bool restoreSession(bool loadSiblings);
+
 Q_SIGNALS:
     void countChanged();
     void playingIndexChanged();
-    void playRequested(const QUrl &url);
+    void folderChanged();
+    // \a start is the position to start from, in seconds.
+    void playRequested(const QUrl &url, double start);
 
 private:
     QList<QUrl> expand(const QList<QUrl> &urls) const;
+    void openFile(const QUrl &url, bool loadSiblings, double start);
+    void reset(const QList<QUrl> &urls, const QUrl &folder);
+    void play(int index, double start);
     void setPlayingIndex(int index);
+    void setFolder(const QUrl &folder);
     void probeDurations(const QList<QUrl> &urls);
 
     QList<QUrl> m_urls;
     int m_playingIndex = -1;
+    QUrl m_folder;
     // Known lengths in seconds; -1 for files that couldn't be read or are still being read.
     QHash<QUrl, double> m_durations;
     // Declared last so it is destroyed first and waits for running probes.

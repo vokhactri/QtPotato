@@ -57,7 +57,7 @@ int main(int argc, char *argv[])
 
     QCommandLineParser parser;
     aboutData.setupCommandLine(&parser);
-    parser.addPositionalArgument(u"file"_s, i18n("Video file to open"), u"[file]"_s);
+    parser.addPositionalArgument(u"file"_s, i18n("Video file or folder to open"), u"[file]"_s);
     parser.process(app);
     aboutData.processCommandLine(&parser);
 

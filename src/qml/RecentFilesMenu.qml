@@ -15,7 +15,7 @@ AppMenu {
 
     required property Actions actions
 
-    title: KI18n.i18nc("@title:menu", "Recent Files")
+    title: KI18n.i18nc("@title:menu", "Open Recent")
     enabled: RecentFilesModel.count > 0
 
     Instantiator {
@@ -24,7 +24,9 @@ AppMenu {
             required property url url
             required property string name
             required property string path
+            required property string iconName
             text: name
+            icon.name: iconName
             textElide: Text.ElideMiddle
             onTriggered: root.actions.fileOpenRequested(url)
 
