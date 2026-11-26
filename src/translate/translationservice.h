@@ -41,6 +41,11 @@ class TranslationService : public QObject
     // The video playing. Its translations are shown when ready; others are only saved.
     // Opening another video stops a single translation but not a playlist one.
     Q_PROPERTY(QUrl currentVideo READ currentVideo WRITE setCurrentVideo NOTIFY currentVideoChanged)
+    // What the style preset belongs to: a folder or playlist opened as a whole, or a
+    // single video. Each scope remembers its own preset; empty when nothing is open.
+    Q_PROPERTY(QString presetScope READ presetScope WRITE setPresetScope NOTIFY presetScopeChanged)
+    // Style preset (TranslationPresets id) of presetScope; new scopes start at the first one.
+    Q_PROPERTY(QString translationPreset READ translationPreset WRITE setTranslationPreset NOTIFY translationPresetChanged)
 
 public:
     explicit TranslationService(QObject *parent = nullptr);
@@ -60,6 +65,10 @@ public:
     QString glossaryError() const;
     QUrl currentVideo() const;
     void setCurrentVideo(const QUrl &url);
+    QString presetScope() const;
+    void setPresetScope(const QString &scope);
+    QString translationPreset() const;
+    void setTranslationPreset(const QString &presetId);
 
     // \a track is an entry of MpvItem::subtitleTracks.
     Q_INVOKABLE void translate(const QUrl &videoUrl, const QVariantMap &track, const QString &mediaTitle);
@@ -94,6 +103,8 @@ Q_SIGNALS:
     void glossaryErrorChanged();
     void translated(const QUrl &subtitleUrl, bool fromCache);
     void currentVideoChanged();
+    void presetScopeChanged();
+    void translationPresetChanged();
     // A playlist translation ended without being cancelled. Problems are in errorText.
     void playlistTranslated(int translatedCount, int alreadyTranslatedCount, int problemCount);
 
@@ -173,4 +184,6 @@ private:
     QString m_glossaryEpisode;
     QString m_lastTranslationPath;
     QUrl m_currentVideo;
+    QString m_presetScope;
+    QString m_translationPreset;
 };

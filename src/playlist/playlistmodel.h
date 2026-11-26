@@ -22,6 +22,10 @@ class PlaylistModel : public QAbstractListModel
     Q_PROPERTY(int playingIndex READ playingIndex NOTIFY playingIndexChanged)
     // The folder the list was opened from with openFolder(), or empty.
     Q_PROPERTY(QUrl folder READ folder NOTIFY folderChanged)
+    // Identifies a list opened as a whole (a folder, or several files at once), whose
+    // entries share settings such as the translation preset. Empty when the list was
+    // opened from a single file: each of its entries then stands alone.
+    Q_PROPERTY(QString sharedScope READ sharedScope NOTIFY sharedScopeChanged)
 
 public:
     enum Roles {
@@ -45,6 +49,7 @@ public:
     int count() const;
     int playingIndex() const;
     QUrl folder() const;
+    QString sharedScope() const;
 
     // Replaces the list with \a url, plus the other media files in its folder when
     // \a loadSiblings is set, and plays \a url. A folder opens with openFolder().
@@ -83,21 +88,24 @@ Q_SIGNALS:
     void countChanged();
     void playingIndexChanged();
     void folderChanged();
+    void sharedScopeChanged();
     // \a start is the position to start from, in seconds.
     void playRequested(const QUrl &url, double start);
 
 private:
     QList<QUrl> expand(const QList<QUrl> &urls) const;
     void openFile(const QUrl &url, bool loadSiblings, double start);
-    void reset(const QList<QUrl> &urls, const QUrl &folder);
+    void reset(const QList<QUrl> &urls, const QUrl &folder, const QString &sharedScope = {});
     void play(int index, double start);
     void setPlayingIndex(int index);
     void setFolder(const QUrl &folder);
+    void setSharedScope(const QString &scope);
     void probeDurations(const QList<QUrl> &urls);
 
     QList<QUrl> m_urls;
     int m_playingIndex = -1;
     QUrl m_folder;
+    QString m_sharedScope;
     // Known lengths in seconds; -1 for files that couldn't be read or are still being read.
     QHash<QUrl, double> m_durations;
     // Declared last so it is destroyed first and waits for running probes.

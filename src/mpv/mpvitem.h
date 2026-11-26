@@ -100,8 +100,8 @@ public:
 
     // \a translatedSubtitle is the file's saved translation (TranslationService). It is
     // loaded with the file, named \a translatedTitle, and turned on (see TrackSelection).
-    // Playback starts \a start seconds in.
-    Q_INVOKABLE void loadFile(const QUrl &url, const QString &translatedSubtitle = {}, const QString &translatedTitle = {}, double start = 0);
+    // Playback starts \a start seconds in, or the file stays paused there with \a paused.
+    Q_INVOKABLE void loadFile(const QUrl &url, const QString &translatedSubtitle = {}, const QString &translatedTitle = {}, double start = 0, bool paused = false);
     // Unloads the current file.
     Q_INVOKABLE void stop();
     Q_INVOKABLE void togglePause();
@@ -158,6 +158,7 @@ private:
     bool m_ready = false;
     QUrl m_pendingUrl;
     double m_pendingStart = 0.0;
+    bool m_pendingPaused = false;
     QUrl m_currentUrl;
     QString m_mediaTitle;
     double m_position = 0.0;

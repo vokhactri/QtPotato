@@ -69,7 +69,8 @@ MpvItem {
     Kirigami.PlaceholderMessage {
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
-        visible: !root.fileLoaded && !dropArea.containsDrag
+        // Not while switching files: the next one is already on its way.
+        visible: !root.fileLoaded && root.currentUrl.toString().length === 0 && !dropArea.containsDrag
         icon.name: "video-symbolic"
         text: KI18n.i18nc("@info:placeholder", "No video open")
         explanation: KI18n.i18nc("@info:placeholder", "Open a file or folder, or drop one here")

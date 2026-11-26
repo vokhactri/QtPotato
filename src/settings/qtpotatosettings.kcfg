@@ -138,10 +138,6 @@
       <label>Language to translate subtitles into, written for the model</label>
       <default>Vietnamese</default>
     </entry>
-    <entry name="TranslationPreset" type="String">
-      <label>Style preset used by the subtitle translation prompt</label>
-      <default>general</default>
-    </entry>
     <entry name="CustomInstructions" type="String">
       <label>Additional instructions for subtitle translation</label>
       <default></default>

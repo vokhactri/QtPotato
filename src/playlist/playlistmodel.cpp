@@ -9,6 +9,7 @@
 #include <KSharedConfig>
 
 #include <QCollator>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
 #include <QMimeDatabase>
@@ -23,6 +24,17 @@ namespace
 KConfigGroup sessionGroup()
 {
     return KSharedConfig::openStateConfig()->group(u"LastSession"_s);
+}
+
+// A playlist of several files has no folder to name it; its files do.
+QString playlistScope(const QList<QUrl> &urls)
+{
+    QCryptographicHash hash(QCryptographicHash::Sha1);
+    for (const QUrl &url : urls) {
+        hash.addData(url.toString().toUtf8());
+        hash.addData("\n");
+    }
+    return u"playlist:"_s + QString::fromLatin1(hash.result().toHex());
 }
 
 // Closing within this share of the end counts as having watched the whole file.
@@ -92,6 +104,11 @@ int PlaylistModel::playingIndex() const
 QUrl PlaylistModel::folder() const
 {
     return m_folder;
+}
+
+QString PlaylistModel::sharedScope() const
+{
+    return m_sharedScope;
 }
 
 bool PlaylistModel::isMediaFile(const QString &fileName)
@@ -178,7 +195,8 @@ bool PlaylistModel::openFolder(const QUrl &folder)
     if (urls.isEmpty()) {
         return false;
     }
-    reset(urls, QUrl::fromLocalFile(path));
+    const QUrl folderUrl = QUrl::fromLocalFile(path);
+    reset(urls, folderUrl, folderUrl.toString());
     play(0);
     return true;
 }
@@ -202,11 +220,11 @@ void PlaylistModel::replace(const QList<QUrl> &urls)
     if (files.isEmpty()) {
         return;
     }
-    reset(files, {});
+    reset(files, {}, files.size() > 1 ? playlistScope(files) : QString());
     play(0);
 }
 
-void PlaylistModel::reset(const QList<QUrl> &urls, const QUrl &folder)
+void PlaylistModel::reset(const QList<QUrl> &urls, const QUrl &folder, const QString &sharedScope)
 {
     beginResetModel();
     m_urls = urls;
@@ -214,6 +232,7 @@ void PlaylistModel::reset(const QList<QUrl> &urls, const QUrl &folder)
     endResetModel();
     Q_EMIT countChanged();
     setFolder(folder);
+    setSharedScope(sharedScope);
     probeDurations(m_urls);
 }
 
@@ -319,6 +338,7 @@ void PlaylistModel::clear()
     Q_EMIT countChanged();
     Q_EMIT playingIndexChanged();
     setFolder({});
+    setSharedScope({});
 }
 
 QUrl PlaylistModel::urlAt(int index) const
@@ -354,6 +374,15 @@ void PlaylistModel::setFolder(const QUrl &folder)
     }
     m_folder = folder;
     Q_EMIT folderChanged();
+}
+
+void PlaylistModel::setSharedScope(const QString &scope)
+{
+    if (scope == m_sharedScope) {
+        return;
+    }
+    m_sharedScope = scope;
+    Q_EMIT sharedScopeChanged();
 }
 
 void PlaylistModel::saveSession(double position, double duration) const
@@ -394,7 +423,7 @@ bool PlaylistModel::restoreSession(bool loadSiblings)
             index = 0;
             position = 0;
         }
-        reset(urls, folder);
+        reset(urls, folder, folder.toString());
         play(index, position);
         return true;
     }

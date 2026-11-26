@@ -193,15 +193,34 @@ SettingsBasePage {
                 model: root.translator.translationPresets
                 textRole: "name"
                 valueRole: "id"
-                Component.onCompleted: currentIndex = Math.max(0, indexOfValue(QtPotatoSettings.translationPreset))
-                onActivated: {
-                    QtPotatoSettings.translationPreset = currentValue
-                    QtPotatoSettings.save()
+                // Each folder, playlist or single video keeps its own preset.
+                enabled: root.translator.presetScope.length > 0
+                function showPreset() {
+                    currentIndex = Math.max(0, indexOfValue(root.translator.translationPreset))
+                }
+                Component.onCompleted: showPreset()
+                onActivated: root.translator.translationPreset = currentValue
+
+                Connections {
+                    target: root.translator
+                    function onTranslationPresetChanged() {
+                        presetCombo.showPreset()
+                    }
                 }
             }
 
             Label {
-                text: presetCombo.currentIndex >= 0 ? presetCombo.model[presetCombo.currentIndex].description : ""
+                text: {
+                    const description = presetCombo.currentIndex >= 0 ? presetCombo.model[presetCombo.currentIndex].description : ""
+                    if (root.translator.presetScope.length === 0) {
+                        return KI18n.i18nc("@info", "Open a video to choose its preset.")
+                    }
+                    // A single video is its own scope.
+                    const scope = root.translator.presetScope !== root.translator.currentVideo.toString()
+                        ? KI18n.i18nc("@info", "Used for every video of this folder or playlist.")
+                        : KI18n.i18nc("@info", "Used for this video only.")
+                    return description + "\n" + scope
+                }
                 wrapMode: Text.WordWrap
                 opacity: 0.7
                 font: Kirigami.Theme.smallFont

@@ -145,7 +145,7 @@ MpvItem::MpvItem(QQuickItem *parent)
         // Before the first file, so its options apply from the start.
         applyUserConfig();
         if (m_pendingUrl.isValid()) {
-            loadFile(std::exchange(m_pendingUrl, {}), QString(m_openingTranslatedPath), QString(m_openingTranslatedTitle), m_pendingStart);
+            loadFile(std::exchange(m_pendingUrl, {}), QString(m_openingTranslatedPath), QString(m_openingTranslatedTitle), m_pendingStart, m_pendingPaused);
         }
     });
 }
@@ -189,7 +189,7 @@ bool MpvItem::isFileLoaded() const
     return m_fileLoaded;
 }
 
-void MpvItem::loadFile(const QUrl &url, const QString &translatedSubtitle, const QString &translatedTitle, double start)
+void MpvItem::loadFile(const QUrl &url, const QString &translatedSubtitle, const QString &translatedTitle, double start, bool paused)
 {
     if (!url.isValid()) {
         return;
@@ -207,6 +207,7 @@ void MpvItem::loadFile(const QUrl &url, const QString &translatedSubtitle, const
     if (!m_ready) {
         m_pendingUrl = url;
         m_pendingStart = start;
+        m_pendingPaused = paused;
         return;
     }
 
@@ -216,7 +217,7 @@ void MpvItem::loadFile(const QUrl &url, const QString &translatedSubtitle, const
         command << QStringLiteral("replace") << QStringLiteral("-1") << QStringLiteral("start=%1").arg(QString::number(start));
     }
     commandAsync(command);
-    setPropertyAsync(QStringLiteral("pause"), false);
+    setPropertyAsync(QStringLiteral("pause"), paused);
     // sub-delay is global in mpv; start every file in sync.
     setSubtitleDelay(0.0);
 }

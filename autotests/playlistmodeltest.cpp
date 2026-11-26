@@ -115,6 +115,41 @@ private Q_SLOTS:
         QCOMPARE(model.count(), 2);
     }
 
+    void sharedScopeCoversFoldersAndPlaylistsButNotSingleFiles()
+    {
+        QTemporaryDir dir;
+        touch(dir, u"Ep 1.mkv"_s);
+        touch(dir, u"Ep 2.mkv"_s);
+        const QUrl first = QUrl::fromLocalFile(dir.filePath(u"Ep 1.mkv"_s));
+        const QUrl second = QUrl::fromLocalFile(dir.filePath(u"Ep 2.mkv"_s));
+
+        PlaylistModel model;
+        QSignalSpy changed(&model, &PlaylistModel::sharedScopeChanged);
+        QVERIFY(model.openFolder(QUrl::fromLocalFile(dir.path())));
+        QCOMPARE(model.sharedScope(), QUrl::fromLocalFile(dir.path()).toString());
+        // Switching episodes stays in the folder.
+        model.play(1);
+        QCOMPARE(model.sharedScope(), QUrl::fromLocalFile(dir.path()).toString());
+
+        // A file opened on its own stands alone, even with its siblings listed.
+        model.openFile(second, true);
+        QCOMPARE(model.count(), 2);
+        QVERIFY(model.sharedScope().isEmpty());
+
+        // Several files at once are a playlist; the same files give the same scope.
+        model.replace({first, second});
+        const QString playlist = model.sharedScope();
+        QVERIFY(playlist.startsWith(u"playlist:"_s));
+        model.replace({first});
+        QVERIFY(model.sharedScope().isEmpty());
+        model.replace({first, second});
+        QCOMPARE(model.sharedScope(), playlist);
+
+        model.clear();
+        QVERIFY(model.sharedScope().isEmpty());
+        QCOMPARE(changed.count(), 6);
+    }
+
     void restoresAFolderAtTheVideoAndPosition()
     {
         QTemporaryDir dir;

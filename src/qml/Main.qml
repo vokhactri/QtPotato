@@ -24,6 +24,8 @@ ApplicationWindow {
     // subtitle even while that translated track is selected in mpv.
     property var lastTranslationTrack: null
     property url lastTranslationVideo: ""
+    // The file the last session left off at opens paused instead of playing at once.
+    property bool openPaused: false
 
     function openFile(url: url) {
         playlistModel.openFile(url, QtPotatoSettings.playlistLoadSiblings)
@@ -107,7 +109,9 @@ ApplicationWindow {
         if (initialUrl.toString().length > 0) {
             openFile(initialUrl)
         } else if (QtPotatoSettings.resumeLastSession) {
+            openPaused = true
             playlistModel.restoreSession(QtPotatoSettings.playlistLoadSiblings)
+            openPaused = false
         }
     }
 
@@ -184,7 +188,7 @@ ApplicationWindow {
         id: playlistModel
         onPlayRequested: (url, start) => {
             // A translation made earlier is loaded and turned on with the file.
-            video.loadFile(url, translationService.savedTranslation(url), appWindow.translatedTrackTitle(), start)
+            video.loadFile(url, translationService.savedTranslation(url), appWindow.translatedTrackTitle(), start, appWindow.openPaused)
             // A folder is listed once, not once per episode.
             RecentFilesModel.add(playlistModel.folder.toString().length > 0 ? playlistModel.folder : url)
             playlistModel.saveSession(start, 0)
@@ -214,6 +218,8 @@ ApplicationWindow {
     TranslationService {
         id: translationService
         currentVideo: video.currentUrl
+        // A folder or playlist shares one preset; a file opened on its own keeps its own.
+        presetScope: playlistModel.sharedScope.length > 0 ? playlistModel.sharedScope : video.currentUrl.toString()
         onTranslated: (subtitleUrl, fromCache) => {
             video.showTranslatedSubtitleFile(subtitleUrl, appWindow.translatedTrackTitle())
             osdItem.message(fromCache

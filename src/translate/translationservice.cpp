@@ -6,7 +6,9 @@
 #include "translationpresets.h"
 #include "translationstore.h"
 
+#include <KConfigGroup>
 #include <KLocalizedString>
+#include <KSharedConfig>
 
 #include <QCoroFuture>
 #include <QCoroTimer>
@@ -44,6 +46,27 @@ constexpr auto CacheVersion = "llm-v2";
 QString cacheDir()
 {
     return QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + u"/translations"_s;
+}
+
+KConfigGroup presetGroup()
+{
+    return KSharedConfig::openStateConfig()->group(u"TranslationPresets"_s);
+}
+
+// Scopes are folder paths and URLs; hashing keeps the config keys short and plain.
+QString presetKey(const QString &scope)
+{
+    return QString::fromLatin1(QCryptographicHash::hash(scope.toUtf8(), QCryptographicHash::Sha1).toHex());
+}
+
+QString storedPreset(const QString &scope)
+{
+    const QString defaultId = TranslationPresets::all().constFirst().id;
+    if (scope.isEmpty()) {
+        return defaultId;
+    }
+    // find() falls back to the first preset for ids that no longer exist.
+    return TranslationPresets::find(presetGroup().readEntry(presetKey(scope), defaultId)).id;
 }
 
 QList<GlossaryStore::Entry> glossaryEntriesFromVariants(const QVariantList &entries)
@@ -88,6 +111,7 @@ struct TranslationService::Batches {
 TranslationService::TranslationService(QObject *parent)
     : QObject(parent)
     , m_network(new QNetworkAccessManager(this))
+    , m_translationPreset(storedPreset({}))
 {
 }
 
@@ -182,6 +206,44 @@ void TranslationService::setCurrentVideo(const QUrl &url)
         cancel();
     }
     Q_EMIT currentVideoChanged();
+}
+
+QString TranslationService::presetScope() const
+{
+    return m_presetScope;
+}
+
+void TranslationService::setPresetScope(const QString &scope)
+{
+    if (scope == m_presetScope) {
+        return;
+    }
+    m_presetScope = scope;
+    Q_EMIT presetScopeChanged();
+    const QString preset = storedPreset(scope);
+    if (preset != m_translationPreset) {
+        m_translationPreset = preset;
+        Q_EMIT translationPresetChanged();
+    }
+}
+
+QString TranslationService::translationPreset() const
+{
+    return m_translationPreset;
+}
+
+void TranslationService::setTranslationPreset(const QString &presetId)
+{
+    const QString preset = TranslationPresets::find(presetId).id;
+    if (!m_presetScope.isEmpty()) {
+        KConfigGroup group = presetGroup();
+        group.writeEntry(presetKey(m_presetScope), preset);
+        group.sync();
+    }
+    if (preset != m_translationPreset) {
+        m_translationPreset = preset;
+        Q_EMIT translationPresetChanged();
+    }
 }
 
 void TranslationService::loadGlossary(const QUrl &videoUrl)
@@ -408,7 +470,7 @@ QCoro::Task<std::pair<LlmClient::Config, QString>> TranslationService::loadConfi
         {},
         settings->model().trimmed(),
         settings->targetLanguage().trimmed(),
-        settings->translationPreset().trimmed(),
+        m_translationPreset,
         settings->customInstructions(),
         {},
     };
