@@ -1,6 +1,6 @@
 pkgbase = qtpotato
 	pkgdesc = KDE video player built on mpv that translates subtitles with an LLM
-	pkgver = 0.2.0
+	pkgver = 0.2.1
 	pkgrel = 1
 	url = https://git.trivk.dev/tri/QtPotato
 	arch = x86_64
@@ -22,7 +22,7 @@ pkgbase = qtpotato
 	depends = hicolor-icon-theme
 	optdepends = qqc2-desktop-style: Plasma look for the interface
 	optdepends = plasma-integration: Plasma file dialogs, colours and icons
-	source = https://git.trivk.dev/tri/QtPotato/releases/download/v0.2.0/qtpotato-0.2.0.tar.gz
-	sha256sums = f40207f142144b1fb7236b04f7378926bb3a05f789e7a0c11dc8443db371fb00
+	source = https://git.trivk.dev/tri/QtPotato/releases/download/v0.2.1/qtpotato-0.2.1.tar.gz
+	sha256sums = 7e3d46f4e3fa27097a7e7086e5d96ab4818d86003888e92cad1663a2a77447b4
 
 pkgname = qtpotato
