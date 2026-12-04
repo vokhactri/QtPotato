@@ -38,3 +38,26 @@ jobs:
           regctl registry set git.trivk.dev --blob-chunk 52428800 --blob-max 52428800
           docker save "$IMAGE" -o "$RUNNER_TEMP/image.tar"
           regctl image import "$IMAGE" "$RUNNER_TEMP/image.tar"
+      - name: Delete old versions
+        # Each push leaves the previous image behind as untagged sha256 versions, about
+        # 700 MB a week, and the Gitea backup copies all of them every night. Keep only
+        # what latest points to: the tag, its index, the manifests in the index and their
+        # sha256-<digest> attestation tags.
+        env:
+          TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+        run: |
+          curl -fsSL -o /usr/local/bin/jq \
+              https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-linux-amd64
+          echo "020468de7539ce70ef1bceaf7cde2e8c4f2ca6c3afb84642aabc5c97d9fc2a0d  /usr/local/bin/jq" | sha256sum -c
+          chmod +x /usr/local/bin/jq
+          api="${{ github.server_url }}/api/v1/packages/${{ github.repository_owner }}"
+          children=$(regctl manifest get "$IMAGE" --format raw-body | jq -r '.manifests[].digest')
+          keep=$(printf '%s\n' latest "$(regctl image digest "$IMAGE")" $children ${children//:/-})
+          curl -fsS -H "Authorization: token $TOKEN" "$api?type=container&q=qtpotato-ci&limit=50" \
+            | jq -r '.[] | select(.name == "qtpotato-ci") | .version' \
+            | while read -r version; do
+                grep -qxF "$version" <<<"$keep" && continue
+                echo "delete $version"
+                curl -fsS -X DELETE -H "Authorization: token $TOKEN" \
+                  "$api/container/qtpotato-ci/${version//:/%3A}"
+              done
