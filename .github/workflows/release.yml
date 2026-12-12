@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Source tarball
+        run: |
+          git config --global --add safe.directory "$PWD"
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          git archive --format=tar --prefix="qtpotato-$version/" "$GITHUB_REF_NAME" \
+              | gzip -n > "dist/qtpotato-$version.tar.gz"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum -- * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "QtPotato ${GITHUB_REF_NAME#v}" ./*

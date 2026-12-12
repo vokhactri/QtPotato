@@ -6,7 +6,7 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc='KDE video player built on mpv that translates subtitles with an LLM (development version)'
 arch=('x86_64')
-url='https://git.trivk.dev/tri/QtPotato'
+url='https://github.com/vokhactri/QtPotato'
 license=('GPL-3.0-or-later')
 depends=('qt6-base' 'qt6-declarative' 'kirigami' 'ki18n' 'kcoreaddons' 'kcrash' 'kconfig'
          'mpvqt' 'qcoro' 'qtkeychain-qt6' 'ffmpeg' 'hicolor-icon-theme')

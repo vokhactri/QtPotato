@@ -10,9 +10,16 @@ on:
 jobs:
   build:
     # Arch Linux only ships x86_64 images, so pick an amd64 runner.
-    runs-on: amd64
+    runs-on: ubuntu-latest
     # Arch with the build dependencies preinstalled; see ci-image.yml.
-    container: git.trivk.dev/tri/qtpotato-ci:latest
+    permissions:
+      contents: read
+      packages: read
+    container:
+      image: ghcr.io/vokhactri/qtpotato-build:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       # Keep hits across weekly image rebuilds when the compiler did not change.

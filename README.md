@@ -26,28 +26,10 @@ translate a whole subtitle track with any OpenAI-compatible API and show the res
 
 ## Installing on Arch Linux
 
-### From the pacman repository
+### From GitHub Releases
 
-Every release is built and published to this Gitea's package registry. Import the signing key
-once:
-
-```sh
-curl -O https://git.trivk.dev/api/packages/tri/arch/repository.key
-sudo pacman-key --add repository.key
-sudo pacman-key --lsign-key 9C48725295A5F54A6A491CF86B273DD49890E8A7
-```
-
-Then add the repository to `/etc/pacman.conf` and install:
-
-```ini
-[qtpotato]
-SigLevel = Required
-Server = https://git.trivk.dev/api/packages/tri/arch/$repo/$arch
-```
-
-```sh
-sudo pacman -Syu qtpotato
-```
+Download the x86_64 package from [Releases](https://github.com/vokhactri/QtPotato/releases)
+and install the downloaded file with `sudo pacman -U ./qtpotato-<version>-1-x86_64.pkg.tar.zst`.
 
 The package is built against Arch's current Qt and KDE Frameworks. If it breaks after a system
 update before a new release is out, build it from source as below.
@@ -55,7 +37,7 @@ update before a new release is out, build it from source as below.
 ### From the PKGBUILD
 
 ```sh
-git clone https://git.trivk.dev/tri/QtPotato.git
+git clone https://github.com/vokhactri/QtPotato.git
 cd QtPotato/packaging/aur/qtpotato   # or qtpotato-git for the latest main
 makepkg -si
 ```

@@ -6,7 +6,7 @@ set -euo pipefail
 
 version="${1#v}"
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-url="https://git.trivk.dev/tri/QtPotato/releases/download/v$version"
+url="https://github.com/vokhactri/QtPotato/releases/download/v$version"
 sum="$(curl -fsSL "$url/SHA256SUMS" | awk -v f="qtpotato-$version.tar.gz" '$2 == f { print $1 }')"
 [[ -n "$sum" ]] || { echo "qtpotato-$version.tar.gz not found in $url/SHA256SUMS" >&2; exit 1; }
 

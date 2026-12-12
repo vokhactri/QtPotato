@@ -1,7 +1,5 @@
 name: Arch package
 
-# Builds the qtpotato package from a release tag and publishes it to this Gitea's Arch
-# registry, so users can install it with pacman until it is on the AUR.
 on:
   push:
     tags: ['v*']
@@ -11,20 +9,27 @@ on:
         description: Release tag to package, e.g. v0.1.0
         required: true
       publish:
-        description: Upload the package to the registry
+        description: Upload the package to GitHub Releases
         type: boolean
         default: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   package:
     # Arch Linux only ships x86_64 images, so pick an amd64 runner.
-    runs-on: amd64
+    runs-on: ubuntu-latest
     # The CI image already has the build dependencies, so the upgrade below only fetches
     # what changed since its weekly rebuild instead of about 430 MB.
-    container: git.trivk.dev/tri/qtpotato-ci:latest
+    permissions:
+      contents: write
+      packages: read
+    container:
+      image: ghcr.io/vokhactri/qtpotato-build:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
@@ -37,7 +42,7 @@ jobs:
         # still stall after pacman has tried every server.
         run: |
           for attempt in 1 2 3; do
-              pacman -Syu --noconfirm --needed git nodejs base-devel cmake ninja extra-cmake-modules \
+              pacman -Syu --noconfirm --needed git github-cli nodejs base-devel cmake ninja extra-cmake-modules \
                   qt6-base qt6-declarative kirigami ki18n kcoreaddons kcrash kconfig \
                   mpvqt qcoro qtkeychain-qt6 ffmpeg hicolor-icon-theme && exit 0
               echo "pacman failed (attempt $attempt), retrying"
@@ -63,19 +68,14 @@ jobs:
       - name: Publish
         if: github.event_name == 'push' || inputs.publish
         env:
-          # The package registry rejects the job token, so this is a personal access token
-          # with the write:package scope.
-          TOKEN: ${{ secrets.PACKAGE_TOKEN }}
-        # A rerun for a tag that is already published gets 409. The registry keeps the
-        # first upload, so treat that as done instead of failing the run.
+          GH_TOKEN: ${{ github.token }}
         run: |
-          for f in /tmp/pkg/qtpotato-[0-9]*.pkg.tar.zst; do
-              code="$(curl -sS -o /tmp/publish.out -w '%{http_code}' -X PUT \
-                  -H "Authorization: token $TOKEN" --upload-file "$f" \
-                  "$GITHUB_SERVER_URL/api/packages/${GITHUB_REPOSITORY%%/*}/arch/qtpotato")"
-              case "$code" in
-                  2??) echo "Published $(basename "$f")" ;;
-                  409) echo "::notice::$(basename "$f") is already in the registry, skipping" ;;
-                  *) echo "Upload of $(basename "$f") failed with HTTP $code"; cat /tmp/publish.out; exit 1 ;;
-              esac
+          for attempt in {1..12}; do
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" /tmp/pkg/qtpotato-[0-9]*.pkg.tar.zst
+              exit 0
+            fi
+            sleep 10
           done
+          exit 1
+        shell: bash

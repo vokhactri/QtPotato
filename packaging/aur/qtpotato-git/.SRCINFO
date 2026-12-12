@@ -2,7 +2,7 @@ pkgbase = qtpotato-git
 	pkgdesc = KDE video player built on mpv that translates subtitles with an LLM (development version)
 	pkgver = 0.1.0
 	pkgrel = 1
-	url = https://git.trivk.dev/tri/QtPotato
+	url = https://github.com/vokhactri/QtPotato
 	arch = x86_64
 	license = GPL-3.0-or-later
 	makedepends = git
@@ -25,7 +25,7 @@ pkgbase = qtpotato-git
 	optdepends = plasma-integration: Plasma file dialogs, colours and icons
 	provides = qtpotato=0.1.0
 	conflicts = qtpotato
-	source = qtpotato::git+https://git.trivk.dev/tri/QtPotato.git
+	source = qtpotato::git+https://github.com/vokhactri/QtPotato.git
 	sha256sums = SKIP
 
 pkgname = qtpotato-git
