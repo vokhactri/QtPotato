@@ -1,5 +1,5 @@
 # Arch Linux with QtPotato's build dependencies, so CI skips the pacman step.
-# Built and pushed by .gitea/workflows/ci-image.yml.
+# Built and pushed by .github/workflows/ci-image.yml.
 FROM archlinux:latest
 COPY mirrorlist /etc/pacman.d/mirrorlist
 RUN pacman -Syu --noconfirm --needed git nodejs base-devel cmake ninja ccache extra-cmake-modules \
