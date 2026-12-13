@@ -26,9 +26,26 @@ translate a whole subtitle track with any OpenAI-compatible API and show the res
 
 ## Installing on Arch Linux
 
+### From the pacman repository
+
+Every release also carries a pacman repository database, so pacman can install and update
+QtPotato from GitHub Releases. Add this to `/etc/pacman.conf` and install:
+
+```ini
+[qtpotato]
+SigLevel = Optional TrustAll
+Server = https://github.com/vokhactri/QtPotato/releases/latest/download
+```
+
+```sh
+sudo pacman -Syu qtpotato
+```
+
+The packages are not signed; pacman fetches them over HTTPS from GitHub.
+
 ### From GitHub Releases
 
-Download the x86_64 package from [Releases](https://github.com/vokhactri/QtPotato/releases)
+Or download the x86_64 package from [Releases](https://github.com/vokhactri/QtPotato/releases)
 and install the downloaded file with `sudo pacman -U ./qtpotato-<version>-1-x86_64.pkg.tar.zst`.
 
 The package is built against Arch's current Qt and KDE Frameworks. If it breaks after a system

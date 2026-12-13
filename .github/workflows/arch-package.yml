@@ -65,6 +65,16 @@ jobs:
           useradd -m builder
           chown -R builder "$dir"
           su builder -c "cd $dir && makepkg --noconfirm"
+      - name: Repository database
+        # pacman reads the repo from Releases/latest/download, so ship qtpotato.db and
+        # qtpotato.files next to the package. repo-add makes them as symlinks, and release
+        # assets cannot be symlinks, so copy the archives under the plain names.
+        run: |
+          cd /tmp/pkg
+          repo-add qtpotato.db.tar.gz qtpotato-[0-9]*.pkg.tar.zst
+          rm -f qtpotato.db qtpotato.files
+          cp qtpotato.db.tar.gz qtpotato.db
+          cp qtpotato.files.tar.gz qtpotato.files
       - name: Publish
         if: github.event_name == 'push' || inputs.publish
         env:
@@ -72,7 +82,8 @@ jobs:
         run: |
           for attempt in {1..12}; do
             if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" /tmp/pkg/qtpotato-[0-9]*.pkg.tar.zst
+              gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+                  /tmp/pkg/qtpotato-[0-9]*.pkg.tar.zst /tmp/pkg/qtpotato.db /tmp/pkg/qtpotato.files
               exit 0
             fi
             sleep 10
