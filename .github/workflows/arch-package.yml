@@ -38,7 +38,7 @@ jobs:
           ref: ${{ inputs.tag || github.ref }}
       - name: Install dependencies
         # Upgrade to current Arch so the package links against what users have. The image
-        # brings its own mirrorlist (.gitea/ci-image/mirrorlist). Retry, since a mirror can
+        # brings its own mirrorlist (.github/ci-image/mirrorlist). Retry, since a mirror can
         # still stall after pacman has tried every server.
         run: |
           for attempt in 1 2 3; do

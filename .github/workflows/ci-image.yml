@@ -5,7 +5,7 @@ name: CI image
 on:
   push:
     branches: [main]
-    paths: ['.gitea/ci-image/**', '.github/workflows/ci-image.yml']
+    paths: ['.github/ci-image/**', '.github/workflows/ci-image.yml']
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
       IMAGE: ghcr.io/vokhactri/qtpotato-build:latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build --pull --label "org.opencontainers.image.source=https://github.com/vokhactri/QtPotato" -t "$IMAGE" .gitea/ci-image
+      - run: docker build --pull --label "org.opencontainers.image.source=https://github.com/vokhactri/QtPotato" -t "$IMAGE" .github/ci-image
       - name: Publish build environment
         env:
           GH_TOKEN: ${{ github.token }}
